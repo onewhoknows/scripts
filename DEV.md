@@ -1,0 +1,1 @@
+- The package's own scripts use node src/cli.ts <command>

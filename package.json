@@ -1,0 +1,50 @@
+{
+  "name": "@onewhoknows/scripts",
+  "type": "module",
+  "license": "MIT",
+  "version": "1.0.0",
+  "author": "https://github.com/onewhoknows",
+  "homepage": "https://github.com/onewhoknows/scripts#readme",
+  "description": "Shared build, typecheck, commit and deploy scripts",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bugs": {
+    "url": "https://github.com/onewhoknows/scripts/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/onewhoknows/scripts.git"
+  },
+  "bin": {
+    "scripts": "./dist/cli.js",
+    "onewhoknows-scripts": "./dist/cli.js"
+  },
+  "files": [
+    "src",
+    "dist"
+  ],
+  "scripts": {
+    "typecheck": "node src/cli.ts lib:typecheck",
+    "commit": "node src/cli.ts commit --steps typecheck,build",
+    "build": "npm run build:js && node src/cli.ts lib:build:types",
+    "build:js": "node src/cli.ts lib:build:js src/cli.ts"
+  },
+  "peerDependencies": {
+    "esbuild": ">=0.20",
+    "typescript": ">=5.7"
+  },
+  "peerDependenciesMeta": {
+    "esbuild": {
+      "optional": true
+    },
+    "typescript": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.0",
+    "typescript": "^7.0.0"
+  }
+}

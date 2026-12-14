@@ -1,12 +1,12 @@
 // scripts/src/commands.ts
 
 import path from 'node:path'
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
-import { readPackageJson, run, printConsumerSnippet } from './util.ts'
 import { generateTotalCoverageBadge } from './badge.ts'
+import { readPackageJson, run, printConsumerSnippet } from './util.ts'
+import { existsSync, readFileSync, writeFileSync, mkdirSync, unlinkSync } from 'node:fs'
 
 // ─── lib ────────────────────────────────────────────────────────────
 
@@ -113,7 +113,7 @@ export function testBadge(): void {
 
 function writePrettyCoverage(): void {
   const summaryPath = path.resolve('coverage/coverage-summary.json')
-  const outputPath = path.resolve('vitest/coverage.ts')
+  const outputPath = path.resolve('vitest/coverage.json')
 
   if (!existsSync(summaryPath)) {
     console.error(`⚠️  ${summaryPath} not found. Did vitest --coverage run?`)
@@ -123,6 +123,7 @@ function writePrettyCoverage(): void {
   const coverage = JSON.parse(readFileSync(summaryPath, 'utf8'))
   mkdirSync(path.dirname(outputPath), { recursive: true })
   writeFileSync(outputPath, JSON.stringify(coverage, null, 4) + '\n', 'utf8')
+  unlinkSync(summaryPath)
 }
 
 // ─── internal ───────────────────────────────────────────────────────

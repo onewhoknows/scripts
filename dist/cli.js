@@ -6,40 +6,16 @@ import { createRequire as createRequire2 } from "node:module";
 
 // src/commands.ts
 import path2 from "node:path";
-import { existsSync, readFileSync as readFileSync2, writeFileSync, mkdirSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { createRequire } from "node:module";
 import { execSync as execSync2 } from "node:child_process";
-
-// src/util.ts
-import { execFileSync, execSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-function readPackageJson() {
-  return JSON.parse(readFileSync("package.json", "utf8"));
-}
-function run(cmd, args) {
-  console.log(`
-$ ${cmd} ${args.join(" ")}
-`);
-  execFileSync(cmd, args, { stdio: "inherit" });
-}
-function printConsumerSnippet(pkg) {
-  if (!pkg.repository?.url) return;
-  const hash = execSync("git rev-parse HEAD", { encoding: "utf8" }).trim();
-  const shortRepo = pkg.repository.url.replace(/^git\+/, "").replace(/\.git$/, "").replace(/^https:\/\/github\.com\//, "");
-  console.log(`
-\u2705 Pushed ${hash}`);
-  console.log(`
-Consumer package.json:`);
-  console.log(`  "${pkg.name}": "github:${shortRepo}#${hash}"`);
-}
 
 // src/badge.ts
 import fs from "node:fs";
 import path from "node:path";
 var VITEST_ICON_BASE64 = "PHN2ZyBmaWxsPSIjMDBGRjc0IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Vml0ZXN0PC90aXRsZT48cGF0aCBkPSJNMTEuNTQ1IDIzLjNhLjYxMy42MTMgMCAwIDEtLjg5NS4xOTdMLjI1MiAxNS45MzZBLjYxLjYxIDAgMCAxIDAgMTUuNDM5VjYuMzI1YzAtLjUwMi41NjktLjc5Mi45NzUtLjQ5N2w2LjM1OCA0LjYyNGMuNTk0LjQzMyAxLjQzMi4yNSAxLjc5My0uMzlMMTQuMzkzLjdhLjYyLjYyIDAgMCAxIC41MzUtLjMxNGg4LjQ1NWEuNjEzLjYxMyAwIDAgMSAuNTM3LjkxNnoiLz48L3N2Zz4=";
 function generateTotalCoverageBadge() {
-  const summaryPath = path.resolve("vitest/coverage.ts");
+  const summaryPath = path.resolve("vitest/coverage.json");
   const outputPath = path.resolve("vitest/badge.svg");
   if (!fs.existsSync(summaryPath)) {
     console.error(`\u26A0\uFE0F  ${summaryPath} not found. Run \`scripts test:build\` first.`);
@@ -78,7 +54,31 @@ function getBadgeColor(pct) {
   return "#e05d44";
 }
 
+// src/util.ts
+import { execFileSync, execSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+function readPackageJson() {
+  return JSON.parse(readFileSync("package.json", "utf8"));
+}
+function run(cmd, args) {
+  console.log(`
+$ ${cmd} ${args.join(" ")}
+`);
+  execFileSync(cmd, args, { stdio: "inherit" });
+}
+function printConsumerSnippet(pkg) {
+  if (!pkg.repository?.url) return;
+  const hash = execSync("git rev-parse HEAD", { encoding: "utf8" }).trim();
+  const shortRepo = pkg.repository.url.replace(/^git\+/, "").replace(/\.git$/, "").replace(/^https:\/\/github\.com\//, "");
+  console.log(`
+\u2705 Pushed ${hash}`);
+  console.log(`
+Consumer package.json:`);
+  console.log(`  "${pkg.name}": "github:${shortRepo}#${hash}"`);
+}
+
 // src/commands.ts
+import { existsSync, readFileSync as readFileSync2, writeFileSync, mkdirSync, unlinkSync } from "node:fs";
 function libBuild(args) {
   libBuildJs(args);
   libBuildTypes();
@@ -161,7 +161,7 @@ function testBadge() {
 }
 function writePrettyCoverage() {
   const summaryPath = path2.resolve("coverage/coverage-summary.json");
-  const outputPath = path2.resolve("vitest/coverage.ts");
+  const outputPath = path2.resolve("vitest/coverage.json");
   if (!existsSync(summaryPath)) {
     console.error(`\u26A0\uFE0F  ${summaryPath} not found. Did vitest --coverage run?`);
     process.exit(1);
@@ -169,6 +169,7 @@ function writePrettyCoverage() {
   const coverage = JSON.parse(readFileSync2(summaryPath, "utf8"));
   mkdirSync(path2.dirname(outputPath), { recursive: true });
   writeFileSync(outputPath, JSON.stringify(coverage, null, 4) + "\n", "utf8");
+  unlinkSync(summaryPath);
 }
 function resolveEsbuild() {
   const require3 = createRequire(import.meta.url);

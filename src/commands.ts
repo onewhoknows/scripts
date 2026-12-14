@@ -6,6 +6,7 @@ import { parseArgs } from 'node:util'
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
 import { readPackageJson, run, printConsumerSnippet } from './util.ts'
+import { generateTotalCoverageBadge } from './badge.ts'
 
 // ─── lib ────────────────────────────────────────────────────────────
 
@@ -104,11 +105,7 @@ export function testBuild(): void {
 }
 
 export function testBadges(): void {
-  run(resolveBin('generateBadges'), [
-    '-c', './coverage/coverage-summary.json',
-    '-o', './badges',
-    '-l', 'vitest',
-  ])
+  generateTotalCoverageBadge()
 }
 
 // ─── internal ───────────────────────────────────────────────────────

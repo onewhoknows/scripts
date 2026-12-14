@@ -26,7 +26,7 @@ const VITEST_ICON_BASE64 =
 
 export function generateTotalCoverageBadge(): void {
   const summaryPath = path.resolve('vitest/coverage.ts')
-  const outputPath = path.resolve('vitest/badge.ts')
+  const outputPath = path.resolve('vitest/badge.svg')
 
   if (!fs.existsSync(summaryPath)) {
     console.error(`⚠️  ${summaryPath} not found. Run \`scripts test:build\` first.`)

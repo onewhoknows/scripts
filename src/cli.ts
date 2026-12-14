@@ -59,7 +59,7 @@ Commands:
   cf:typecheck                      cf workers types && tsc
   test:dev                          vitest run (fast, no coverage)
   test:build                        vitest run --coverage (enforces thresholds)
-  test:badge                        writes vitest/badge.ts from vitest/coverage.ts
+  test:badge                        writes vitest/badge.svg from vitest/coverage.ts
   commit --steps <a,b,c> -- "msg"   run each step via npm run, then git add/commit/push
 
 Examples:

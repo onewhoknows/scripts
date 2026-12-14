@@ -25,13 +25,11 @@ const VITEST_ICON_BASE64 =
   'PHN2ZyBmaWxsPSIjMDBGRjc0IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Vml0ZXN0PC90aXRsZT48cGF0aCBkPSJNMTEuNTQ1IDIzLjNhLjYxMy42MTMgMCAwIDEtLjg5NS4xOTdMLjI1MiAxNS45MzZBLjYxLjYxIDAgMCAxIDAgMTUuNDM5VjYuMzI1YzAtLjUwMi41NjktLjc5Mi45NzUtLjQ5N2w2LjM1OCA0LjYyNGMuNTk0LjQzMyAxLjQzMi4yNSAxLjc5My0uMzlMMTQuMzkzLjdhLjYyLjYyIDAgMCAxIC41MzUtLjMxNGg4LjQ1NWEuNjEzLjYxMyAwIDAgMSAuNTM3LjkxNnoiLz48L3N2Zz4='
 
 export function generateTotalCoverageBadge(): void {
-  const summaryPath = path.resolve('coverage/coverage-summary.json')
-  const outputPath = path.resolve('badges/coverage-total.svg')
+  const summaryPath = path.resolve('vitest/coverage.ts')
+  const outputPath = path.resolve('vitest/badge.ts')
 
   if (!fs.existsSync(summaryPath)) {
-    console.error(
-      `⚠️  ${summaryPath} not found. Run \`scripts test:build\` first.`,
-    )
+    console.error(`⚠️  ${summaryPath} not found. Run \`scripts test:build\` first.`)
     process.exit(1)
   }
 

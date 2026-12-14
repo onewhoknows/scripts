@@ -10,7 +10,7 @@ import {
   cfTypecheck,
   testDev,
   testBuild,
-  testBadges,
+  testBadge,
   commit,
 } from './commands.ts'
 
@@ -27,7 +27,7 @@ const COMMANDS: Record<string, (args: string[]) => void> = {
   'cf:typecheck': cfTypecheck,
   'test:dev': testDev,
   'test:build': testBuild,
-  'test:badges': testBadges,
+  'test:badge': testBadge,
   commit,
 }
 
@@ -59,7 +59,7 @@ Commands:
   cf:typecheck                      cf workers types && tsc
   test:dev                          vitest run (fast, no coverage)
   test:build                        vitest run --coverage (enforces thresholds)
-  test:badges                       generate badges/coverage-total.svg from coverage-summary.json
+  test:badge                        writes vitest/badge.ts from vitest/coverage.ts
   commit --steps <a,b,c> -- "msg"   run each step via npm run, then git add/commit/push
 
 Examples:

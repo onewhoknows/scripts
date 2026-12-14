@@ -7,5 +7,5 @@ export declare function cfTypecheck(): void;
 export declare function commit(args: string[]): void;
 export declare function testDev(): void;
 export declare function testBuild(): void;
-export declare function testBadges(): void;
+export declare function testBadge(): void;
 //# sourceMappingURL=commands.d.ts.map

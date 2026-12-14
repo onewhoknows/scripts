@@ -6,7 +6,7 @@ import { createRequire as createRequire2 } from "node:module";
 
 // src/commands.ts
 import path2 from "node:path";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync as readFileSync2, writeFileSync, mkdirSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { createRequire } from "node:module";
 import { execSync as execSync2 } from "node:child_process";
@@ -39,12 +39,10 @@ import fs from "node:fs";
 import path from "node:path";
 var VITEST_ICON_BASE64 = "PHN2ZyBmaWxsPSIjMDBGRjc0IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Vml0ZXN0PC90aXRsZT48cGF0aCBkPSJNMTEuNTQ1IDIzLjNhLjYxMy42MTMgMCAwIDEtLjg5NS4xOTdMLjI1MiAxNS45MzZBLjYxLjYxIDAgMCAxIDAgMTUuNDM5VjYuMzI1YzAtLjUwMi41NjktLjc5Mi45NzUtLjQ5N2w2LjM1OCA0LjYyNGMuNTk0LjQzMyAxLjQzMi4yNSAxLjc5My0uMzlMMTQuMzkzLjdhLjYyLjYyIDAgMCAxIC41MzUtLjMxNGg4LjQ1NWEuNjEzLjYxMyAwIDAgMSAuNTM3LjkxNnoiLz48L3N2Zz4=";
 function generateTotalCoverageBadge() {
-  const summaryPath = path.resolve("coverage/coverage-summary.json");
-  const outputPath = path.resolve("badges/coverage-total.svg");
+  const summaryPath = path.resolve("vitest/coverage.ts");
+  const outputPath = path.resolve("vitest/badge.ts");
   if (!fs.existsSync(summaryPath)) {
-    console.error(
-      `\u26A0\uFE0F  ${summaryPath} not found. Run \`scripts test:build\` first.`
-    );
+    console.error(`\u26A0\uFE0F  ${summaryPath} not found. Run \`scripts test:build\` first.`);
     process.exit(1);
   }
   const raw = fs.readFileSync(summaryPath, "utf8");
@@ -150,14 +148,27 @@ function commit(args) {
   run("git", ["push"]);
   printConsumerSnippet(readPackageJson());
 }
+var VITEST_CONFIG = "vitest/vitest.config.ts";
 function testDev() {
-  run(resolveBin("vitest"), ["run"]);
+  run(resolveBin("vitest"), ["run", "--config", VITEST_CONFIG]);
 }
 function testBuild() {
-  run(resolveBin("vitest"), ["run", "--coverage"]);
+  run(resolveBin("vitest"), ["run", "--coverage", "--config", VITEST_CONFIG]);
+  writePrettyCoverage();
 }
-function testBadges() {
+function testBadge() {
   generateTotalCoverageBadge();
+}
+function writePrettyCoverage() {
+  const summaryPath = path2.resolve("coverage/coverage-summary.json");
+  const outputPath = path2.resolve("vitest/coverage.ts");
+  if (!existsSync(summaryPath)) {
+    console.error(`\u26A0\uFE0F  ${summaryPath} not found. Did vitest --coverage run?`);
+    process.exit(1);
+  }
+  const coverage = JSON.parse(readFileSync2(summaryPath, "utf8"));
+  mkdirSync(path2.dirname(outputPath), { recursive: true });
+  writeFileSync(outputPath, JSON.stringify(coverage, null, 4) + "\n", "utf8");
 }
 function resolveEsbuild() {
   const require3 = createRequire(import.meta.url);
@@ -204,7 +215,7 @@ var COMMANDS = {
   "cf:typecheck": cfTypecheck,
   "test:dev": testDev,
   "test:build": testBuild,
-  "test:badges": testBadges,
+  "test:badge": testBadge,
   commit
 };
 var [command, ...rest] = process.argv.slice(2);
@@ -232,7 +243,7 @@ Commands:
   cf:typecheck                      cf workers types && tsc
   test:dev                          vitest run (fast, no coverage)
   test:build                        vitest run --coverage (enforces thresholds)
-  test:badges                       generate badges/coverage-total.svg from coverage-summary.json
+  test:badge                        writes vitest/badge.ts from vitest/coverage.ts
   commit --steps <a,b,c> -- "msg"   run each step via npm run, then git add/commit/push
 
 Examples:

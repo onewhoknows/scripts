@@ -1,7 +1,7 @@
 // scripts/src/commands.ts
 
 import path from 'node:path'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
@@ -96,16 +96,33 @@ export function commit(args: string[]): void {
 
 // ─── test ───────────────────────────────────────────────────────────
 
+const VITEST_CONFIG = 'vitest/vitest.config.ts'
+
 export function testDev(): void {
-  run(resolveBin('vitest'), ['run'])
+  run(resolveBin('vitest'), ['run', '--config', VITEST_CONFIG])
 }
 
 export function testBuild(): void {
-  run(resolveBin('vitest'), ['run', '--coverage'])
+  run(resolveBin('vitest'), ['run', '--coverage', '--config', VITEST_CONFIG])
+  writePrettyCoverage()
 }
 
-export function testBadges(): void {
+export function testBadge(): void {
   generateTotalCoverageBadge()
+}
+
+function writePrettyCoverage(): void {
+  const summaryPath = path.resolve('coverage/coverage-summary.json')
+  const outputPath = path.resolve('vitest/coverage.ts')
+
+  if (!existsSync(summaryPath)) {
+    console.error(`⚠️  ${summaryPath} not found. Did vitest --coverage run?`)
+    process.exit(1)
+  }
+
+  const coverage = JSON.parse(readFileSync(summaryPath, 'utf8'))
+  mkdirSync(path.dirname(outputPath), { recursive: true })
+  writeFileSync(outputPath, JSON.stringify(coverage, null, 4) + '\n', 'utf8')
 }
 
 // ─── internal ───────────────────────────────────────────────────────

@@ -2,8 +2,9 @@
 
 import path from 'node:path'
 import { createRequire } from 'node:module'
+import { reinstall } from './commands/reinstall.ts'
 import { gitAddCommitPush } from './commands/git.ts'
-import { cfDeploy, cfTypecheck } from './commands/cf.ts'
+import { cfAlign, cfDeploy, cfTypecheck } from './commands/cf.ts'
 import { vitestDev, vitestBuild, vitestBadge } from './commands/vitest.ts'
 import { libBuild, libBuildJs, libBuildTypes, libTypecheck } from './commands/lib.ts'
 
@@ -30,10 +31,12 @@ function getCliCommands(): COMMANDS_TYPE {
     'lib:typecheck': libTypecheck,
     'cf:deploy': cfDeploy,
     'cf:typecheck': cfTypecheck,
+    'cf:align': cfAlign,
     'test:dev': vitestDev,
     'test:build': vitestBuild,
     'test:badge': vitestBadge,
     'commit': gitAddCommitPush,
+    'reinstall': reinstall,
   }
 }
 
@@ -76,10 +79,12 @@ Commands:
   lib:typecheck                     tsc --noEmit
   cf:deploy                         cf deploy --prebuilt
   cf:typecheck                      cf workers types && tsc
+  cf:align                          align the node and npm version w/ Cloudflare Workers w/ volta
   test:dev                          vitest run (fast, no coverage)
   test:build                        vitest run --coverage (enforces thresholds)
   test:badge                        writes vitest/badge.svg from vitest/coverage.ts
   commit --steps <a,b,c> -- "msg"   run each step via npm run, then git add/commit/push
+  reinstall                         cf:align + remove node_modules + package-lock.json + npm cache clean install
 
 Examples:
   ${invokedAs} lib:build:js src/plugin.ts src/bin.ts

@@ -1,5 +1,6 @@
 // scripts/src/lib/resolve.ts
 
+import os from 'node:os'
 import path from 'node:path'
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -40,5 +41,21 @@ export function resolveEsbuild(): string {
   if (existsSync(bin)) return bin
 
   console.error('\n⚠️  esbuild is required for lib:build:js. Install it:\n  npm i -D esbuild\n')
+  process.exit(1)
+}
+
+export function resolveVolta(): string {
+  const pathEnv = process.env.PATH ?? ''
+
+  for (const dir of pathEnv.split(path.delimiter)) {
+    if (!dir) continue
+    const candidate = path.join(dir, 'volta')
+    if (existsSync(candidate)) return candidate
+  }
+
+  const defaultVolta = path.join(os.homedir(), '.volta', 'bin', 'volta')
+  if (existsSync(defaultVolta)) return defaultVolta
+
+  console.error('\n⚠️  volta not found. Install it:\n  curl https://get.volta.sh | bash\n')
   process.exit(1)
 }

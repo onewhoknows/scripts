@@ -1,8 +1,12 @@
 #!/usr/bin/env node
 
 // src/binImplementation.ts
-import path4 from "node:path";
+import path5 from "node:path";
 import { createRequire as createRequire2 } from "node:module";
+
+// src/commands/reinstall.ts
+import fs from "node:fs";
+import path2 from "node:path";
 
 // src/lib/run.ts
 import { execFileSync } from "node:child_process";
@@ -11,6 +15,76 @@ function run(cmd, args) {
 $ ${cmd} ${args.join(" ")}
 `);
   execFileSync(cmd, args, { stdio: "inherit" });
+}
+
+// src/lib/resolve.ts
+import os from "node:os";
+import path from "node:path";
+import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
+function resolveBin(name) {
+  const bin = path.join(process.cwd(), "node_modules", ".bin", name);
+  if (existsSync(bin)) return bin;
+  console.error(`
+\u26A0\uFE0F  ${name} not found. Install it:
+  npm i -D ${name}
+`);
+  process.exit(1);
+}
+function resolveTsc() {
+  const require2 = createRequire(import.meta.url);
+  try {
+    return require2.resolve("typescript/bin/tsc");
+  } catch {
+  }
+  const bin = path.join(process.cwd(), "node_modules", ".bin", "tsc");
+  if (existsSync(bin)) return bin;
+  console.error("\n\u26A0\uFE0F  typescript is required for this command. Install it:\n  npm i -D typescript\n");
+  process.exit(1);
+}
+function resolveEsbuild() {
+  const require2 = createRequire(import.meta.url);
+  try {
+    return require2.resolve("esbuild/bin/esbuild");
+  } catch {
+  }
+  const bin = path.join(process.cwd(), "node_modules", ".bin", "esbuild");
+  if (existsSync(bin)) return bin;
+  console.error("\n\u26A0\uFE0F  esbuild is required for lib:build:js. Install it:\n  npm i -D esbuild\n");
+  process.exit(1);
+}
+function resolveVolta() {
+  const pathEnv = process.env.PATH ?? "";
+  for (const dir of pathEnv.split(path.delimiter)) {
+    if (!dir) continue;
+    const candidate = path.join(dir, "volta");
+    if (existsSync(candidate)) return candidate;
+  }
+  const defaultVolta = path.join(os.homedir(), ".volta", "bin", "volta");
+  if (existsSync(defaultVolta)) return defaultVolta;
+  console.error("\n\u26A0\uFE0F  volta not found. Install it:\n  curl https://get.volta.sh | bash\n");
+  process.exit(1);
+}
+
+// src/commands/cf.ts
+function cfDeploy() {
+  run("cf", ["deploy", "--prebuilt"]);
+}
+function cfTypecheck() {
+  run("cf", ["workers", "types"]);
+  run(process.execPath, [resolveTsc()]);
+}
+function cfAlign() {
+  run(resolveVolta(), ["install", "node@24.22.1", "npm@10.9.2"]);
+}
+
+// src/commands/reinstall.ts
+function reinstall() {
+  cfAlign();
+  fs.rmSync(path2.resolve(process.cwd(), "node_modules"), { recursive: true, force: true });
+  fs.rmSync(path2.resolve(process.cwd(), "package-lock.json"), { force: true });
+  run("npm", ["cache", "clean", "--force"]);
+  run("npm", ["install"]);
 }
 
 // src/commands/git.ts
@@ -49,66 +123,21 @@ function gitAddCommitPush(args) {
 \u2705 Pushed ${hash}`);
 }
 
-// src/lib/resolve.ts
-import path from "node:path";
-import { existsSync } from "node:fs";
-import { createRequire } from "node:module";
-function resolveBin(name) {
-  const bin = path.join(process.cwd(), "node_modules", ".bin", name);
-  if (existsSync(bin)) return bin;
-  console.error(`
-\u26A0\uFE0F  ${name} not found. Install it:
-  npm i -D ${name}
-`);
-  process.exit(1);
-}
-function resolveTsc() {
-  const require2 = createRequire(import.meta.url);
-  try {
-    return require2.resolve("typescript/bin/tsc");
-  } catch {
-  }
-  const bin = path.join(process.cwd(), "node_modules", ".bin", "tsc");
-  if (existsSync(bin)) return bin;
-  console.error("\n\u26A0\uFE0F  typescript is required for this command. Install it:\n  npm i -D typescript\n");
-  process.exit(1);
-}
-function resolveEsbuild() {
-  const require2 = createRequire(import.meta.url);
-  try {
-    return require2.resolve("esbuild/bin/esbuild");
-  } catch {
-  }
-  const bin = path.join(process.cwd(), "node_modules", ".bin", "esbuild");
-  if (existsSync(bin)) return bin;
-  console.error("\n\u26A0\uFE0F  esbuild is required for lib:build:js. Install it:\n  npm i -D esbuild\n");
-  process.exit(1);
-}
-
-// src/commands/cf.ts
-function cfDeploy() {
-  run("cf", ["deploy", "--prebuilt"]);
-}
-function cfTypecheck() {
-  run("cf", ["workers", "types"]);
-  run(process.execPath, [resolveTsc()]);
-}
-
 // src/commands/vitest.ts
-import path3 from "node:path";
+import path4 from "node:path";
 
 // src/lib/writeTotalBadge.ts
-import fs from "node:fs";
-import path2 from "node:path";
+import fs2 from "node:fs";
+import path3 from "node:path";
 var VITEST_ICON_BASE64 = "PHN2ZyBmaWxsPSIjMDBGRjc0IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Vml0ZXN0PC90aXRsZT48cGF0aCBkPSJNMTEuNTQ1IDIzLjNhLjYxMy42MTMgMCAwIDEtLjg5NS4xOTdMLjI1MiAxNS45MzZBLjYxLjYxIDAgMCAxIDAgMTUuNDM5VjYuMzI1YzAtLjUwMi41NjktLjc5Mi45NzUtLjQ5N2w2LjM1OCA0LjYyNGMuNTk0LjQzMyAxLjQzMi4yNSAxLjc5My0uMzlMMTQuMzkzLjdhLjYyLjYyIDAgMCAxIC41MzUtLjMxNGg4LjQ1NWEuNjEzLjYxMyAwIDAgMSAuNTM3LjkxNnoiLz48L3N2Zz4=";
 function writeTotalBadge() {
-  const summaryPath = path2.resolve("vitest/coverage.json");
-  const outputPath = path2.resolve("vitest/badge.svg");
-  if (!fs.existsSync(summaryPath)) {
+  const summaryPath = path3.resolve("vitest/coverage.json");
+  const outputPath = path3.resolve("vitest/badge.svg");
+  if (!fs2.existsSync(summaryPath)) {
     console.error(`\u26A0\uFE0F  ${summaryPath} not found. Run \`scripts test:build\` first.`);
     process.exit(1);
   }
-  const raw = fs.readFileSync(summaryPath, "utf8");
+  const raw = fs2.readFileSync(summaryPath, "utf8");
   const summary = JSON.parse(raw);
   const total = summary.total ?? {};
   const metrics = ["lines", "statements", "functions", "branches"].map((key) => total[key]?.pct).filter((pct) => typeof pct === "number" && Number.isFinite(pct));
@@ -129,8 +158,8 @@ function writeTotalBadge() {
   const valueCenterX10 = (labelWidth + valueWidth / 2) * 10;
   const valueTextLength10 = Math.round(formattedPct.length * 74);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${totalWidth}" height="20" role="img" aria-label="${labelText}: ${formattedPct}"><title>${labelText}: ${formattedPct}</title><filter id="blur"><feGaussianBlur stdDeviation="16"/></filter><linearGradient id="s" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient><clipPath id="r"><rect width="${totalWidth}" height="20" rx="3"/></clipPath><g clip-path="url(#r)"><rect width="${labelWidth}" height="20" fill="#555"/><rect x="${labelWidth}" width="${valueWidth}" height="20" fill="${fillColor}"/><rect width="${totalWidth}" height="20" fill="url(#s)"/></g><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110"><image x="5" y="3" width="14" height="14" href="data:image/svg+xml;base64,${VITEST_ICON_BASE64}"/><g transform="scale(.1)"><g aria-hidden="true" fill="#010101"><text x="${labelTextX}" y="150" fill-opacity=".8" filter="url(#blur)" textLength="${labelTextLength}">${labelText}</text><text x="${labelTextX}" y="150" fill-opacity=".3" textLength="${labelTextLength}">${labelText}</text></g><text x="${labelTextX}" y="140" textLength="${labelTextLength}">${labelText}</text></g><g transform="scale(.1)"><g aria-hidden="true" fill="#010101"><text x="${valueCenterX10}" y="150" fill-opacity=".8" filter="url(#blur)" textLength="${valueTextLength10}">${formattedPct}</text><text x="${valueCenterX10}" y="150" fill-opacity=".3" textLength="${valueTextLength10}">${formattedPct}</text></g><text x="${valueCenterX10}" y="140" textLength="${valueTextLength10}">${formattedPct}</text></g></g></svg>`;
-  fs.mkdirSync(path2.dirname(outputPath), { recursive: true });
-  fs.writeFileSync(outputPath, `${svg}
+  fs2.mkdirSync(path3.dirname(outputPath), { recursive: true });
+  fs2.writeFileSync(outputPath, `${svg}
 `, "utf8");
   console.log(`\u2705 Wrote ${outputPath} (${formattedPct})`);
 }
@@ -155,14 +184,14 @@ function vitestBadge() {
   writeTotalBadge();
 }
 function writePrettyCoverage() {
-  const summaryPath = path3.resolve("coverage/coverage-summary.json");
-  const outputPath = path3.resolve("vitest/coverage.json");
+  const summaryPath = path4.resolve("coverage/coverage-summary.json");
+  const outputPath = path4.resolve("vitest/coverage.json");
   if (!existsSync2(summaryPath)) {
     console.error(`\u26A0\uFE0F  ${summaryPath} not found. Did vitest --coverage run?`);
     process.exit(1);
   }
   const coverage = JSON.parse(readFileSync(summaryPath, "utf8"));
-  mkdirSync(path3.dirname(outputPath), { recursive: true });
+  mkdirSync(path4.dirname(outputPath), { recursive: true });
   writeFileSync(outputPath, JSON.stringify(coverage, null, 4) + "\n", "utf8");
   rmSync("./coverage", { recursive: true, force: true });
 }
@@ -206,7 +235,7 @@ function binRun() {
   const COMMANDS = getCliCommands();
   const require2 = createRequire2(import.meta.url);
   const [command, ...rest] = process.argv.slice(2);
-  const invokedAs = path4.basename(process.argv[1] ?? "scripts");
+  const invokedAs = path5.basename(process.argv[1] ?? "scripts");
   const version = require2("../package.json").version;
   onHelpRequested({ command, invokedAs });
   onVersionRequested({ command, invokedAs, version });
@@ -221,10 +250,12 @@ function getCliCommands() {
     "lib:typecheck": libTypecheck,
     "cf:deploy": cfDeploy,
     "cf:typecheck": cfTypecheck,
+    "cf:align": cfAlign,
     "test:dev": vitestDev,
     "test:build": vitestBuild,
     "test:badge": vitestBadge,
-    "commit": gitAddCommitPush
+    "commit": gitAddCommitPush,
+    "reinstall": reinstall
   };
 }
 function onHelpRequested({ command, invokedAs }) {
@@ -258,10 +289,12 @@ Commands:
   lib:typecheck                     tsc --noEmit
   cf:deploy                         cf deploy --prebuilt
   cf:typecheck                      cf workers types && tsc
+  cf:align                          align the node and npm version w/ Cloudflare Workers w/ volta
   test:dev                          vitest run (fast, no coverage)
   test:build                        vitest run --coverage (enforces thresholds)
   test:badge                        writes vitest/badge.svg from vitest/coverage.ts
   commit --steps <a,b,c> -- "msg"   run each step via npm run, then git add/commit/push
+  reinstall                         cf:align + remove node_modules + package-lock.json + npm cache clean install
 
 Examples:
   ${invokedAs} lib:build:js src/plugin.ts src/bin.ts

@@ -2,8 +2,13 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest'
 
+vi.mock('./commands/reinstall.ts', () => ({ reinstall: vi.fn() }))
 vi.mock('./commands/git.ts', () => ({ gitAddCommitPush: vi.fn() }))
-vi.mock('./commands/cf.ts', () => ({ cfDeploy: vi.fn(), cfTypecheck: vi.fn() }))
+vi.mock('./commands/cf.ts', () => ({
+  cfAlign: vi.fn(),
+  cfDeploy: vi.fn(),
+  cfTypecheck: vi.fn(),
+}))
 vi.mock('./commands/vitest.ts', () => ({
   vitestDev: vi.fn(),
   vitestBuild: vi.fn(),
@@ -16,7 +21,8 @@ vi.mock('./commands/lib.ts', () => ({
   libTypecheck: vi.fn(),
 }))
 
-import { cfDeploy, cfTypecheck } from './commands/cf.ts'
+import { reinstall } from './commands/reinstall.ts'
+import { cfAlign, cfDeploy, cfTypecheck } from './commands/cf.ts'
 import { gitAddCommitPush } from './commands/git.ts'
 import { libBuild, libBuildJs, libBuildTypes, libTypecheck } from './commands/lib.ts'
 import { vitestDev, vitestBuild, vitestBadge } from './commands/vitest.ts'
@@ -101,10 +107,12 @@ describe('binRun — dispatch', () => {
     ['lib:typecheck', [], libTypecheck, []],
     ['cf:deploy', [], cfDeploy, []],
     ['cf:typecheck', [], cfTypecheck, []],
+    ['cf:align', [], cfAlign, []],
     ['test:dev', [], vitestDev, []],
     ['test:build', [], vitestBuild, []],
     ['test:badge', [], vitestBadge, []],
     ['commit', ['--steps', 'a,b', 'msg'], gitAddCommitPush, ['--steps', 'a,b', 'msg']],
+    ['reinstall', [], reinstall, []],
   ])('dispatches %s with expected args', (cmd, argvRest, handler, expectedArgs) => {
     runWithArgv([cmd, ...argvRest])
     expect(handler).toHaveBeenCalledWith(expectedArgs)

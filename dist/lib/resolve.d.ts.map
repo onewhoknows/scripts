@@ -1,1 +1,1 @@
-{"version":3,"file":"resolve.d.ts","sourceRoot":"","sources":["../../src/lib/resolve.ts"],"names":[],"mappings":"AAOA,wBAAgB,UAAU,CAAC,IAAI,EAAE,MAAM,GAAG,MAAM,CAK/C;AAGD,wBAAgB,UAAU,IAAI,MAAM,CAanC;AAGD,wBAAgB,cAAc,IAAI,MAAM,CAYvC"}
+{"version":3,"file":"resolve.d.ts","sourceRoot":"","sources":["../../src/lib/resolve.ts"],"names":[],"mappings":"AAQA,wBAAgB,UAAU,CAAC,IAAI,EAAE,MAAM,GAAG,MAAM,CAK/C;AAGD,wBAAgB,UAAU,IAAI,MAAM,CAanC;AAGD,wBAAgB,cAAc,IAAI,MAAM,CAYvC;AAED,wBAAgB,YAAY,IAAI,MAAM,CAcrC"}

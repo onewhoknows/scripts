@@ -1,16 +1,31 @@
 // scripts/src/lib/resolve.test.ts
 
+import path from 'node:path'
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest'
 
-vi.mock('node:fs', () => ({ existsSync: vi.fn() }))
-vi.mock('node:module', () => ({ createRequire: vi.fn() }))
+const { mockedExistsSync, mockHomedir } = vi.hoisted(() => ({
+  mockedExistsSync: vi.fn(),
+  mockHomedir: vi.fn(),
+}))
 
-import { existsSync } from 'node:fs'
+vi.mock('node:fs', () => ({
+  existsSync: mockedExistsSync,
+}))
+
+vi.mock('node:os', () => ({
+  default: { homedir: mockHomedir },
+  homedir: mockHomedir,
+}))
+
+vi.mock('node:module', () => ({
+  createRequire: vi.fn(),
+}))
+
 import { createRequire } from 'node:module'
-import { resolveBin, resolveTsc, resolveEsbuild } from './resolve'
+import { resolveBin, resolveTsc, resolveEsbuild, resolveVolta } from './resolve.ts'
 
-const mockedExistsSync = vi.mocked(existsSync)
 const mockedCreateRequire = vi.mocked(createRequire)
+const originalPath = process.env.PATH
 
 let exitSpy: MockInstance
 let errorSpy: MockInstance
@@ -18,6 +33,8 @@ let cwdSpy: MockInstance
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mockedExistsSync.mockReturnValue(false)
+  mockHomedir.mockReturnValue('/home/testuser')
   cwdSpy = vi.spyOn(process, 'cwd').mockReturnValue('/fake/project')
   exitSpy = vi.spyOn(process, 'exit').mockImplementation((code) => {
     throw new Error(`process.exit(${String(code)})`)
@@ -26,6 +43,11 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  if (originalPath === undefined) {
+    delete process.env.PATH
+  } else {
+    process.env.PATH = originalPath
+  }
   cwdSpy.mockRestore()
   exitSpy.mockRestore()
   errorSpy.mockRestore()
@@ -103,6 +125,52 @@ describe('resolveEsbuild', () => {
     mockedExistsSync.mockReturnValue(false)
     expect(() => resolveEsbuild()).toThrow('process.exit(1)')
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('esbuild'))
+    expect(exitSpy).toHaveBeenCalledWith(1)
+  })
+})
+
+describe('resolveVolta', () => {
+  it('returns volta from the first matching PATH entry', () => {
+    process.env.PATH = `/custom/bin${path.delimiter}/other/bin`
+    mockedExistsSync.mockImplementation((p) => p === path.join('/custom/bin', 'volta'))
+
+    expect(resolveVolta()).toBe(path.join('/custom/bin', 'volta'))
+    expect(mockedExistsSync).toHaveBeenCalledTimes(1)
+  })
+
+  it('skips empty PATH segments', () => {
+    process.env.PATH = `${path.delimiter}/usr/local/bin${path.delimiter}`
+    mockedExistsSync.mockImplementation((p) => p === path.join('/usr/local/bin', 'volta'))
+
+    expect(resolveVolta()).toBe(path.join('/usr/local/bin', 'volta'))
+  })
+
+  it('falls back to ~/.volta/bin/volta when not found on PATH', () => {
+    process.env.PATH = '/usr/bin'
+    const fallback = path.join('/home/testuser', '.volta', 'bin', 'volta')
+    mockedExistsSync.mockImplementation((p) => p === fallback)
+
+    expect(resolveVolta()).toBe(fallback)
+    expect(mockHomedir).toHaveBeenCalledTimes(1)
+  })
+
+  it('handles an unset PATH and still checks ~/.volta/bin/volta', () => {
+    delete process.env.PATH
+    const fallback = path.join('/home/testuser', '.volta', 'bin', 'volta')
+    mockedExistsSync.mockImplementation((p) => p === fallback)
+
+    expect(resolveVolta()).toBe(fallback)
+  })
+
+  it('logs an install message and exits 1 when volta is not found', () => {
+    process.env.PATH = '/usr/bin'
+    mockedExistsSync.mockReturnValue(false)
+
+    expect(() => resolveVolta()).toThrow('process.exit(1)')
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('volta not found'))
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining('curl https://get.volta.sh | bash'),
+    )
     expect(exitSpy).toHaveBeenCalledWith(1)
   })
 })

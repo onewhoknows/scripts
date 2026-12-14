@@ -1,30 +1,13 @@
-// scripts/src/badge.ts
+// scripts/src/lib/writeTotalBadge.ts
+
 import fs from 'node:fs'
 import path from 'node:path'
 
-type MetricEntry = {
-  total: number
-  covered: number
-  skipped: number
-  pct: number | 'Unknown'
-}
 
-type TotalCoverage = {
-  lines?: MetricEntry
-  statements?: MetricEntry
-  functions?: MetricEntry
-  branches?: MetricEntry
-}
+const VITEST_ICON_BASE64 = 'PHN2ZyBmaWxsPSIjMDBGRjc0IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Vml0ZXN0PC90aXRsZT48cGF0aCBkPSJNMTEuNTQ1IDIzLjNhLjYxMy42MTMgMCAwIDEtLjg5NS4xOTdMLjI1MiAxNS45MzZBLjYxLjYxIDAgMCAxIDAgMTUuNDM5VjYuMzI1YzAtLjUwMi41NjktLjc5Mi45NzUtLjQ5N2w2LjM1OCA0LjYyNGMuNTk0LjQzMyAxLjQzMi4yNSAxLjc5My0uMzlMMTQuMzkzLjdhLjYyLjYyIDAgMCAxIC41MzUtLjMxNGg4LjQ1NWEuNjEzLjYxMyAwIDAgMSAuNTM3LjkxNnoiLz48L3N2Zz4='
 
-type CoverageSummary = {
-  total?: TotalCoverage
-  [filePath: string]: TotalCoverage | undefined
-}
 
-const VITEST_ICON_BASE64 =
-  'PHN2ZyBmaWxsPSIjMDBGRjc0IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Vml0ZXN0PC90aXRsZT48cGF0aCBkPSJNMTEuNTQ1IDIzLjNhLjYxMy42MTMgMCAwIDEtLjg5NS4xOTdMLjI1MiAxNS45MzZBLjYxLjYxIDAgMCAxIDAgMTUuNDM5VjYuMzI1YzAtLjUwMi41NjktLjc5Mi45NzUtLjQ5N2w2LjM1OCA0LjYyNGMuNTk0LjQzMyAxLjQzMi4yNSAxLjc5My0uMzlMMTQuMzkzLjdhLjYyLjYyIDAgMCAxIC41MzUtLjMxNGg4LjQ1NWEuNjEzLjYxMyAwIDAgMSAuNTM3LjkxNnoiLz48L3N2Zz4='
-
-export function generateTotalCoverageBadge(): void {
+export function writeTotalBadge(): void {
   const summaryPath = path.resolve('vitest/coverage.json')
   const outputPath = path.resolve('vitest/badge.svg')
 
@@ -37,20 +20,20 @@ export function generateTotalCoverageBadge(): void {
   const summary = JSON.parse(raw) as CoverageSummary
 
   const total = summary.total ?? {}
+
   const metrics = (['lines', 'statements', 'functions', 'branches'] as const)
     .map((key) => total[key]?.pct)
     .filter((pct): pct is number => typeof pct === 'number' && Number.isFinite(pct))
 
-  const rawPct =
-    metrics.length > 0
-      ? metrics.reduce((sum, n) => sum + n, 0) / metrics.length
-      : 0
+  const rawPct = metrics.length > 0
+    ? metrics.reduce((sum, n) => sum + n, 0) / metrics.length
+    : 0
 
   const formattedPct = `${Number.isInteger(rawPct) ? rawPct : rawPct.toFixed(1)}%`
 
   const fillColor = getBadgeColor(rawPct)
 
-  const labelText = 'Test coverage – Total'
+  const labelText = 'Test coverage - Total'
   const labelWidth = 146
   const labelTextLength = 1190
   const labelTextX = 825
@@ -72,9 +55,30 @@ export function generateTotalCoverageBadge(): void {
   console.log(`✅ Wrote ${outputPath} (${formattedPct})`)
 }
 
+
 function getBadgeColor(pct: number): string {
   if (pct >= 90) return '#4b0'
   if (pct >= 75) return '#97ca00'
   if (pct >= 50) return '#dfb317'
   return '#e05d44'
+}
+
+
+type MetricEntry = {
+  total: number
+  covered: number
+  skipped: number
+  pct: number | 'Unknown'
+}
+
+type TotalCoverage = {
+  lines?: MetricEntry
+  statements?: MetricEntry
+  functions?: MetricEntry
+  branches?: MetricEntry
+}
+
+type CoverageSummary = {
+  total?: TotalCoverage
+  [filePath: string]: TotalCoverage | undefined
 }

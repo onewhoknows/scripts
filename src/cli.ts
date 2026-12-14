@@ -1,53 +1,73 @@
 #!/usr/bin/env node
+
+// scripts/src/cli.ts
+
 import path from 'node:path'
 import { createRequire } from 'node:module'
-import {
-  libBuild,
-  libBuildJs,
-  libBuildTypes,
-  libTypecheck,
-  cfDeploy,
-  cfTypecheck,
-  testDev,
-  testBuild,
-  testBadge,
-  commit,
-} from './commands.ts'
+import { gitAddCommitPush } from './commands/git.ts'
+import { cfDeploy, cfTypecheck } from './commands/cf.ts'
+import { vitestDev, vitestBuild, vitestBadge } from './commands/vitest.ts'
+import { libBuild, libBuildJs, libBuildTypes, libTypecheck } from './commands/lib.ts'
 
-const require = createRequire(import.meta.url)
-const invokedAs = path.basename(process.argv[1] ?? 'scripts')
-const version = (require('../package.json') as { version: string }).version
 
-const COMMANDS: Record<string, (args: string[]) => void> = {
-  'lib:build': libBuild,
-  'lib:build:js': libBuildJs,
-  'lib:build:types': libBuildTypes,
-  'lib:typecheck': libTypecheck,
-  'cf:deploy': cfDeploy,
-  'cf:typecheck': cfTypecheck,
-  'test:dev': testDev,
-  'test:build': testBuild,
-  'test:badge': testBadge,
-  commit,
+main()
+
+
+function main() {
+  const COMMANDS = getCliCommands()
+  const require = createRequire(import.meta.url)
+  const [command, ...rest] = process.argv.slice(2)
+  const invokedAs = path.basename(process.argv[1] ?? 'scripts')
+  const version = (require('../package.json') as { version: string }).version
+
+  onHelpRequested({ command, invokedAs })
+  onVersionRequested({ command, invokedAs, version })
+  onUnknownCommandRequested({ command, COMMANDS, invokedAs })
+  onKnownCommandRequested({ rest, command, COMMANDS })
 }
 
-const [command, ...rest] = process.argv.slice(2)
 
-if (!command || command === '--help' || command === '-h') showHelp(command ? 0 : 1)
-if (command === '--version' || command === '-v') {
-  console.log(`${invokedAs} v${version}`)
-  process.exit(0)
+function getCliCommands(): COMMANDS_TYPE {
+  return {
+    'lib:build': libBuild,
+    'lib:build:js': libBuildJs,
+    'lib:build:types': libBuildTypes,
+    'lib:typecheck': libTypecheck,
+    'cf:deploy': cfDeploy,
+    'cf:typecheck': cfTypecheck,
+    'test:dev': vitestDev,
+    'test:build': vitestBuild,
+    'test:badge': vitestBadge,
+    'commit': gitAddCommitPush
+  } 
 }
 
-const handler = COMMANDS[command]
-if (!handler) {
-  console.error(`Unknown command: ${command}\n`)
-  showHelp(1)
+
+function onHelpRequested({ command, invokedAs }: { command: string, invokedAs: string }) {
+  if (!command || command === '--help' || command === '-h') showHelp({ exitCode: command ? 0 : 1, invokedAs })
 }
 
-handler(rest)
 
-function showHelp(exitCode: number): never {
+function onVersionRequested({ command, invokedAs, version }: { command: string, invokedAs: string, version: string }) {
+  if (command === '--version' || command === '-v') {
+    console.log(`${invokedAs} v${version}`)
+    process.exit(0)
+  }
+}
+
+function onUnknownCommandRequested({ command, COMMANDS, invokedAs }: { command: string, invokedAs: string, COMMANDS: COMMANDS_TYPE }) {
+  if (!COMMANDS[command]) {
+    console.error(`Unknown command: ${command}\n`)
+    showHelp({ exitCode: 1, invokedAs })
+  }
+}
+
+function onKnownCommandRequested({ rest, command, COMMANDS }: { rest: string[], command: string, COMMANDS: COMMANDS_TYPE }) {
+  COMMANDS[command](rest)
+}
+
+
+function showHelp({ exitCode , invokedAs }: { exitCode: number, invokedAs: string }): never {
   console.log(`Usage: ${invokedAs} <command> [args]
 
 Commands:
@@ -69,3 +89,6 @@ Examples:
   ${invokedAs} cf:typecheck`)
   process.exit(exitCode)
 }
+
+
+type COMMANDS_TYPE = Record<string, (args: string[]) => void>

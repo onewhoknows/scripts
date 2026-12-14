@@ -1,6 +1,4 @@
-#!/usr/bin/env node
-
-// scripts/src/cli.ts
+// scripts/src/binImplementation.ts
 
 import path from 'node:path'
 import { createRequire } from 'node:module'
@@ -10,10 +8,7 @@ import { vitestDev, vitestBuild, vitestBadge } from './commands/vitest.ts'
 import { libBuild, libBuildJs, libBuildTypes, libTypecheck } from './commands/lib.ts'
 
 
-main()
-
-
-function main() {
+export function binRun(): void {
   const COMMANDS = getCliCommands()
   const require = createRequire(import.meta.url)
   const [command, ...rest] = process.argv.slice(2)
@@ -38,36 +33,40 @@ function getCliCommands(): COMMANDS_TYPE {
     'test:dev': vitestDev,
     'test:build': vitestBuild,
     'test:badge': vitestBadge,
-    'commit': gitAddCommitPush
-  } 
+    'commit': gitAddCommitPush,
+  }
 }
 
 
-function onHelpRequested({ command, invokedAs }: { command: string, invokedAs: string }) {
-  if (!command || command === '--help' || command === '-h') showHelp({ exitCode: command ? 0 : 1, invokedAs })
+function onHelpRequested({ command, invokedAs }: { command: string | undefined; invokedAs: string }): void {
+  if (!command || command === '--help' || command === '-h') {
+    showHelp({ exitCode: command ? 0 : 1, invokedAs })
+  }
 }
 
 
-function onVersionRequested({ command, invokedAs, version }: { command: string, invokedAs: string, version: string }) {
+function onVersionRequested({ command, invokedAs, version, }: { command?: string, invokedAs: string, version: string, }): void {
   if (command === '--version' || command === '-v') {
     console.log(`${invokedAs} v${version}`)
     process.exit(0)
   }
 }
 
-function onUnknownCommandRequested({ command, COMMANDS, invokedAs }: { command: string, invokedAs: string, COMMANDS: COMMANDS_TYPE }) {
-  if (!COMMANDS[command]) {
+
+function onUnknownCommandRequested({ command, COMMANDS, invokedAs, }: { command?: string, COMMANDS: COMMANDS_TYPE, invokedAs: string }): void {
+  if (!command || !COMMANDS[command]) {
     console.error(`Unknown command: ${command}\n`)
     showHelp({ exitCode: 1, invokedAs })
   }
 }
 
-function onKnownCommandRequested({ rest, command, COMMANDS }: { rest: string[], command: string, COMMANDS: COMMANDS_TYPE }) {
+
+function onKnownCommandRequested({ rest, command, COMMANDS, }: { rest: string[], command: string, COMMANDS: COMMANDS_TYPE }): void {
   COMMANDS[command](rest)
 }
 
 
-function showHelp({ exitCode , invokedAs }: { exitCode: number, invokedAs: string }): never {
+function showHelp({ exitCode, invokedAs }: { exitCode: number; invokedAs: string }): never {
   console.log(`Usage: ${invokedAs} <command> [args]
 
 Commands:
@@ -83,7 +82,7 @@ Commands:
   commit --steps <a,b,c> -- "msg"   run each step via npm run, then git add/commit/push
 
 Examples:
-  ${invokedAs} lib:build:js src/plugin.ts src/cli.ts
+  ${invokedAs} lib:build:js src/plugin.ts src/bin.ts
   ${invokedAs} lib:build src/index.ts
   ${invokedAs} commit --steps typecheck,build -- "fix: handle empty directives"
   ${invokedAs} cf:typecheck`)

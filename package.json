@@ -17,21 +17,21 @@
     "url": "git+https://github.com/onewhoknows/scripts.git"
   },
   "bin": {
-    "scripts": "./dist/cli.js",
-    "onewhoknows-scripts": "./dist/cli.js"
+    "scripts": "./dist/bin.js",
+    "onewhoknows-scripts": "./dist/bin.js"
   },
   "files": [
     "src",
     "dist"
   ],
   "scripts": {
-    "test:dev": "node src/cli.ts test:dev",
-    "test:build": "node src/cli.ts test:build",
-    "test:badge": "node src/cli.ts test:badge",
-    "typecheck": "node src/cli.ts lib:typecheck",
-    "commit": "node src/cli.ts commit --steps typecheck,build,test:build",
-    "build": "npm run build:js && node src/cli.ts lib:build:types",
-    "build:js": "node src/cli.ts lib:build:js src/cli.ts"
+    "test:dev": "node src/bin.ts test:dev",
+    "test:build": "node src/bin.ts test:build",
+    "test:badge": "node src/bin.ts test:badge",
+    "typecheck": "node src/bin.ts lib:typecheck",
+    "commit": "node src/bin.ts commit --steps typecheck,build,test:build",
+    "build": "npm run build:js && node src/bin.ts lib:build:types",
+    "build:js": "node src/bin.ts lib:build:js src/bin.ts"
   },
   "peerDependencies": {
     "esbuild": ">=0.20",

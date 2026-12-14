@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-// src/cli.ts
+// src/binImplementation.ts
 import path4 from "node:path";
 import { createRequire as createRequire2 } from "node:module";
 
@@ -201,9 +201,8 @@ function libTypecheck() {
   run(resolveTsc(), ["--noEmit"]);
 }
 
-// src/cli.ts
-main();
-function main() {
+// src/binImplementation.ts
+function binRun() {
   const COMMANDS = getCliCommands();
   const require2 = createRequire2(import.meta.url);
   const [command, ...rest] = process.argv.slice(2);
@@ -229,7 +228,9 @@ function getCliCommands() {
   };
 }
 function onHelpRequested({ command, invokedAs }) {
-  if (!command || command === "--help" || command === "-h") showHelp({ exitCode: command ? 0 : 1, invokedAs });
+  if (!command || command === "--help" || command === "-h") {
+    showHelp({ exitCode: command ? 0 : 1, invokedAs });
+  }
 }
 function onVersionRequested({ command, invokedAs, version }) {
   if (command === "--version" || command === "-v") {
@@ -238,7 +239,7 @@ function onVersionRequested({ command, invokedAs, version }) {
   }
 }
 function onUnknownCommandRequested({ command, COMMANDS, invokedAs }) {
-  if (!COMMANDS[command]) {
+  if (!command || !COMMANDS[command]) {
     console.error(`Unknown command: ${command}
 `);
     showHelp({ exitCode: 1, invokedAs });
@@ -263,9 +264,12 @@ Commands:
   commit --steps <a,b,c> -- "msg"   run each step via npm run, then git add/commit/push
 
 Examples:
-  ${invokedAs} lib:build:js src/plugin.ts src/cli.ts
+  ${invokedAs} lib:build:js src/plugin.ts src/bin.ts
   ${invokedAs} lib:build src/index.ts
   ${invokedAs} commit --steps typecheck,build -- "fix: handle empty directives"
   ${invokedAs} cf:typecheck`);
   process.exit(exitCode);
 }
+
+// src/bin.ts
+binRun();

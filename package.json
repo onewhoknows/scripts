@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "author": "https://github.com/onewhoknows",
   "homepage": "https://github.com/onewhoknows/scripts#readme",
-  "description": "Shared build, typecheck, commit and deploy scripts",
+  "description": "Library of helpful build, typecheck, test, and commit scripts",
   "engines": {
     "node": ">=22.18"
   },
@@ -25,14 +25,19 @@
     "dist"
   ],
   "scripts": {
+    "test:dev": "node src/cli.ts test:dev",
+    "test:build": "node src/cli.ts test:build",
+    "test:badge": "node src/cli.ts test:badge",
     "typecheck": "node src/cli.ts lib:typecheck",
-    "commit": "node src/cli.ts commit --steps typecheck,build",
+    "commit": "node src/cli.ts commit --steps typecheck,build,test:build",
     "build": "npm run build:js && node src/cli.ts lib:build:types",
     "build:js": "node src/cli.ts lib:build:js src/cli.ts"
   },
   "peerDependencies": {
     "esbuild": ">=0.20",
-    "typescript": ">=5.7"
+    "typescript": ">=5.7",
+    "vitest": ">=5",
+    "@vitest/coverage-v8": ">=5"
   },
   "peerDependenciesMeta": {
     "esbuild": {
@@ -40,11 +45,19 @@
     },
     "typescript": {
       "optional": true
+    },
+    "vitest": {
+      "optional": true
+    },
+    "@vitest/coverage-v8": {
+      "optional": true
     }
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.0.0",
     "esbuild": "^0.28.0",
-    "typescript": "^7.0.0"
+    "typescript": "^7.0.0",
+    "vitest": "^5.0.0"
   }
 }

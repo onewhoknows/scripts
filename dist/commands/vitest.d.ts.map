@@ -1,1 +1,1 @@
-{"version":3,"file":"vitest.d.ts","sourceRoot":"","sources":["../../src/commands/vitest.ts"],"names":[],"mappings":"AAUA,wBAAgB,SAAS,IAAI,IAAI,CAEhC;AAGD,wBAAgB,WAAW,IAAI,IAAI,CAGlC;AAGD,wBAAgB,WAAW,IAAI,IAAI,CAElC"}
+{"version":3,"file":"vitest.d.ts","sourceRoot":"","sources":["../../src/commands/vitest.ts"],"names":[],"mappings":"AAYA,wBAAgB,SAAS,IAAI,IAAI,CAEhC;AAGD,wBAAgB,WAAW,IAAI,IAAI,CAGlC;AAGD,wBAAgB,WAAW,IAAI,IAAI,CAElC"}

@@ -1,3 +1,5 @@
+// scripts/src/commands/vitest.ts
+
 import path from 'node:path'
 import { run } from '../lib/run.ts'
 import { resolveBin } from '../lib/resolve.ts'

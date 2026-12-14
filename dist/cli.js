@@ -104,6 +104,22 @@ function commit(args) {
   run("git", ["push"]);
   printConsumerSnippet(readPackageJson());
 }
+function testDev() {
+  run(resolveBin("vitest"), ["run"]);
+}
+function testBuild() {
+  run(resolveBin("vitest"), ["run", "--coverage"]);
+}
+function testBadges() {
+  run(resolveBin("generateBadges"), [
+    "-c",
+    "./coverage/coverage-summary.json",
+    "-o",
+    "./badges",
+    "-l",
+    "vitest"
+  ]);
+}
 function resolveEsbuild() {
   const require3 = createRequire(import.meta.url);
   try {
@@ -126,6 +142,15 @@ function resolveTsc() {
   console.error("\n\u26A0\uFE0F  typescript is required for this command. Install it:\n  npm i -D typescript\n");
   process.exit(1);
 }
+function resolveBin(name) {
+  const bin = path.join(process.cwd(), "node_modules", ".bin", name);
+  if (existsSync(bin)) return bin;
+  console.error(`
+\u26A0\uFE0F  ${name} not found. Install it:
+  npm i -D ${name}
+`);
+  process.exit(1);
+}
 
 // src/cli.ts
 var require2 = createRequire2(import.meta.url);
@@ -138,6 +163,9 @@ var COMMANDS = {
   "lib:typecheck": libTypecheck,
   "cf:deploy": cfDeploy,
   "cf:typecheck": cfTypecheck,
+  "test:dev": testDev,
+  "test:build": testBuild,
+  "test:badges": testBadges,
   commit
 };
 var [command, ...rest] = process.argv.slice(2);
@@ -157,14 +185,16 @@ function showHelp(exitCode) {
   console.log(`Usage: ${invokedAs} <command> [args]
 
 Commands:
-  lib:build <file...>        lib:build:js + lib:build:types
-  lib:build:js <file...>     esbuild \u2192 dist/ (bundle, esm, node, external: vite)
-  lib:build:types            tsc \u2192 dist/ (declarations only, outDir: dist, rootDir: src)
-  lib:typecheck              tsc --noEmit
-  cf:deploy                  cf deploy --prebuilt
-  cf:typecheck               cf workers types && tsc
-  commit --steps <a,b,c> -- "msg"
-                             run each step via npm run, then git add/commit/push
+  lib:build <file...>               lib:build:js + lib:build:types
+  lib:build:js <file...>            esbuild \u2192 dist/ (bundle, esm, node, external: vite)
+  lib:build:types                   tsc \u2192 dist/ (declarations only, outDir: dist, rootDir: src)
+  lib:typecheck                     tsc --noEmit
+  cf:deploy                         cf deploy --prebuilt
+  cf:typecheck                      cf workers types && tsc
+  test:dev                          vitest run (fast, no coverage)
+  test:build                        vitest run --coverage (enforces thresholds)
+  test:badges                       generateBadges \u2192 ./badges/*.svg
+  commit --steps <a,b,c> -- "msg"   run each step via npm run, then git add/commit/push
 
 Examples:
   ${invokedAs} lib:build:js src/plugin.ts src/cli.ts

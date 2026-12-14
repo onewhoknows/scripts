@@ -93,6 +93,24 @@ export function commit(args: string[]): void {
   printConsumerSnippet(readPackageJson())
 }
 
+// ─── test ───────────────────────────────────────────────────────────
+
+export function testDev(): void {
+  run(resolveBin('vitest'), ['run'])
+}
+
+export function testBuild(): void {
+  run(resolveBin('vitest'), ['run', '--coverage'])
+}
+
+export function testBadges(): void {
+  run(resolveBin('generateBadges'), [
+    '-c', './coverage/coverage-summary.json',
+    '-o', './badges',
+    '-l', 'vitest',
+  ])
+}
+
 // ─── internal ───────────────────────────────────────────────────────
 
 function resolveEsbuild(): string {
@@ -121,5 +139,12 @@ function resolveTsc(): string {
   if (existsSync(bin)) return bin
 
   console.error('\n⚠️  typescript is required for this command. Install it:\n  npm i -D typescript\n')
+  process.exit(1)
+}
+
+function resolveBin(name: string): string {
+  const bin = path.join(process.cwd(), 'node_modules', '.bin', name)
+  if (existsSync(bin)) return bin
+  console.error(`\n⚠️  ${name} not found. Install it:\n  npm i -D ${name}\n`)
   process.exit(1)
 }

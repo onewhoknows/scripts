@@ -55,9 +55,16 @@ Library of helpful build, typecheck, test, reinstall, and git scripts
         - Runs: `tsc --noEmit false --emitDeclarationOnly --outDir dist --rootDir src`
         - Builds `types` w/ `tsc` 
     - `scripts lib:build:js src/index.ts src/bin.ts`
-        - Runs: `esbuild src/index.ts src/bin.ts --bundle --platform=node --format=esm --outdir=dist --external:vite`
+        - Runs: `esbuild src/index.ts src/bin.ts --bundle --platform=node --format=esm --outdir=dist --packages=external`
         - Builds `js` w/ `esbuild`
         - In the script after `lib:build:js` place each of the files that will be the output files, so in the example above, in the output directory there will be an `index.js` and a `bin.js`
+        - `--packages=external`
+            - When esbuild builds a file, it walks every import statement it finds and decides one of two things for each:
+                1. Bundle it — pull the imported code into the output file. Now the output has no import line; it has the imported code inlined.
+                1. Externalize it — leave the import line in the output untouched. The consumer's runtime (or bundler) will resolve it later from their own node_modules.
+            - `--packages=external` tells esbuild:
+                - For any import whose specifier is a package name, always pick option 2 (externalize)
+                - Only bundle relative-path imports
     - `scripts lib:build src/index.ts src/bin.ts`
         - Runs: `scripts lib:build:js && scripts lib:build:types`
         - Builds `js` w/ `esbuild` and then builds `types` w/ `tsc` 

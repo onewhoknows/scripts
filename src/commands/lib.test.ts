@@ -41,7 +41,7 @@ describe('libBuild', () => {
       '--platform=node',
       '--format=esm',
       '--outdir=dist',
-      '--external:vite',
+      '--packages=external',
       '--loader:.html=text',
     ])
     expect(mockedRun).toHaveBeenNthCalledWith(2, '/path/to/tsc', [
@@ -69,7 +69,7 @@ describe('libBuildJs', () => {
       '--platform=node',
       '--format=esm',
       '--outdir=dist',
-      '--external:vite',
+      '--packages=external',
       '--loader:.html=text',
     ])
   })

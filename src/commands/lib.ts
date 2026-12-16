@@ -22,7 +22,7 @@ export function libBuildJs(args: string[]): void {
     '--platform=node',
     '--format=esm',
     '--outdir=dist',
-    '--external:vite',
+    '--packages=external',
     '--loader:.html=text',
   ])
 }

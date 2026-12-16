@@ -212,7 +212,8 @@ function libBuildJs(args) {
     "--platform=node",
     "--format=esm",
     "--outdir=dist",
-    "--external:vite"
+    "--external:vite",
+    "--loader:.html=text"
   ]);
 }
 function libBuildTypes() {

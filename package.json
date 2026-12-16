@@ -1,11 +1,11 @@
 {
   "name": "@onewhoknows/scripts",
+  "version": "1.0.0",
   "type": "module",
   "license": "MIT",
-  "version": "1.0.0",
   "author": "https://github.com/onewhoknows",
   "homepage": "https://github.com/onewhoknows/scripts#readme",
-  "description": "Library of helpful build, typecheck, test, and commit scripts",
+  "description": "Library of helpful build, typecheck, test, reinstall, and git scripts",
   "engines": {
     "node": ">=22.18"
   },
@@ -24,6 +24,9 @@
     "src",
     "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "test:dev": "node src/bin.ts test:dev",
     "test:build": "node src/bin.ts test:build",

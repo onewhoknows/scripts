@@ -1,3 +1,5 @@
+/// <reference types="node" />
+
 // scripts/src/commands/lib.test.ts
 
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest'
@@ -40,6 +42,7 @@ describe('libBuild', () => {
       '--format=esm',
       '--outdir=dist',
       '--external:vite',
+      '--loader:.html=text',
     ])
     expect(mockedRun).toHaveBeenNthCalledWith(2, '/path/to/tsc', [
       '--noEmit', 'false',
@@ -67,6 +70,7 @@ describe('libBuildJs', () => {
       '--format=esm',
       '--outdir=dist',
       '--external:vite',
+      '--loader:.html=text',
     ])
   })
 })

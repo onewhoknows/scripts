@@ -3,23 +3,46 @@
 // scripts/src/commands/lib.test.ts
 
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest'
+import { join } from 'node:path'
 
 vi.mock('../lib/run.ts', () => ({ run: vi.fn() }))
 vi.mock('../lib/resolve.ts', () => ({
   resolveTsc: vi.fn(() => '/path/to/tsc'),
   resolveEsbuild: vi.fn(() => '/path/to/esbuild'),
 }))
+vi.mock('node:fs', () => {
+  const mocks = {
+    mkdtempSync: vi.fn(() => '/tmp/typecheck-abc123'),
+    rmSync: vi.fn(),
+  }
+  return { ...mocks, default: mocks }
+})
+vi.mock('node:os', () => {
+  const mocks = {
+    tmpdir: vi.fn(() => '/tmp'),
+  }
+  return { ...mocks, default: mocks }
+})
 
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { run } from '../lib/run.ts'
 import { libBuild, libBuildJs, libBuildTypes, libTypecheck } from './lib.ts'
 
 const mockedRun = vi.mocked(run)
+const mockedMkdtempSync = vi.mocked(mkdtempSync)
+const mockedRmSync = vi.mocked(rmSync)
+const mockedTmpdir = vi.mocked(tmpdir)
+
+const TMP_DIR = '/tmp/typecheck-abc123'
 
 let exitSpy: MockInstance
 let errorSpy: MockInstance
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mockedMkdtempSync.mockReturnValue(TMP_DIR)
+  mockedTmpdir.mockReturnValue('/tmp')
   exitSpy = vi.spyOn(process, 'exit').mockImplementation((code) => {
     throw new Error(`process.exit(${String(code)})`)
   })
@@ -89,9 +112,38 @@ describe('libBuildTypes', () => {
 })
 
 describe('libTypecheck', () => {
-  it('runs tsc --noEmit', () => {
+  it('creates a temp dir under os.tmpdir() with a typecheck- prefix', () => {
     libTypecheck()
 
-    expect(mockedRun).toHaveBeenCalledWith('/path/to/tsc', ['--noEmit'])
+    expect(mockedTmpdir).toHaveBeenCalledTimes(1)
+    expect(mockedMkdtempSync).toHaveBeenCalledWith(join('/tmp', 'typecheck-'))
+  })
+
+  it('runs tsc with declaration emit into the temp dir', () => {
+    libTypecheck()
+
+    expect(mockedRun).toHaveBeenCalledWith('/path/to/tsc', [
+      '--noEmit', 'false',
+      '--declaration',
+      '--emitDeclarationOnly',
+      '--outDir', TMP_DIR,
+      '--rootDir', 'src',
+    ])
+  })
+
+  it('removes the temp dir on success', () => {
+    libTypecheck()
+
+    expect(mockedRmSync).toHaveBeenCalledTimes(1)
+    expect(mockedRmSync).toHaveBeenCalledWith(TMP_DIR, { recursive: true, force: true })
+  })
+
+  it('removes the temp dir even when tsc fails, then rethrows', () => {
+    mockedRun.mockImplementationOnce(() => {
+      throw new Error('tsc failed')
+    })
+
+    expect(() => libTypecheck()).toThrow('tsc failed')
+    expect(mockedRmSync).toHaveBeenCalledWith(TMP_DIR, { recursive: true, force: true })
   })
 })

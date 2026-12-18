@@ -4,15 +4,15 @@
 ![Coverage](vitest/badge.svg)
 
 
-Library of helpful build, typecheck, test, reinstall, and git scripts
+Collection of helpful Git, TypeScript, Cloudflare, Vitest, build and reinstall scripts
 
 
 ## Scripts
 - **Git Script:**
-    - `scripts commit --steps typecheck,build,test:build -- "fix: the bug"`
-        - On `git push`, Cloudflare Workers realizes this and deploys our application, but what if we have some scripts to run (e.g., ensure no type errors, run unit tests) before the git push?
-        - `scripts commit` does an `npm run` for each of the comma seperated scripts and then if they all pass does a `git add`, `git commit` and `git push`
-        - See "Example `package.json` for a Cloudflare Workers Project" below to see the `npm run build` script that runs in the cloud, giving us local insurance (`scripts commit`) and cloud insurance (`npm run build`)
+    - `scripts git:push -- "feat: the sauce"`
+        - Does a `git add -A`, `git commit -m` and `git push`
+        - Example `package.json` > `scripts`:
+            - `"git:push": "npm run build && scripts git:push"`
 - **Cloudflare Scripts:**
     - Helpful when developing code that will run on [Cloudflare Workers](https://www.cloudflare.com/products/workers/)
     - `scripts cf:align`
@@ -30,7 +30,8 @@ Library of helpful build, typecheck, test, reinstall, and git scripts
         - A build has already been done at this point so the `--prebuilt` flag avoids doing a build again
     - `scripts cf:typecheck`
         - Runs: `cf workers types && tsc`
-        - Create types specific to Cloudflare Workers, create types specific to project and error if there are any type errors
+        - `cf workers types` generates the Cloudflare Workers types (`worker-configuration.d.ts` / `.cloudflare/types`) so `env` and other Workers globals are typed
+        - `tsc` then typechecks the project using its own `tsconfig.json` (which has `noEmit: true`) — plain `--noEmit` semantics, no declaration emit
 - **Reinstall Script:**
     - `scripts reinstall`
         - Runs `cf:align + remove node_modules + package-lock.json + npm cache clean install`
@@ -48,12 +49,14 @@ Library of helpful build, typecheck, test, reinstall, and git scripts
         - Use `vitest/coverage.json` to write `vitest/badge.svg` that can be used in a `README.md` w/ `![Coverage](vitest/badge.svg)`
 - **Library Scripts:**
     - Helpful when developing libraries to place on [GitHub](https://github.com/) and/or [NPM](http://npmjs.com/)
-    - `scripts lib:typecheck`
-        - Runs: `tsc --noEmit`
-        - Lets us know that there are no type errors in our library
     - `scripts lib:build:types`
         - Runs: `tsc --noEmit false --emitDeclarationOnly --outDir dist --rootDir src`
         - Builds `types` w/ `tsc` 
+    - `scripts lib:typecheck`
+        - Runs: `tsc --noEmit false --declaration --emitDeclarationOnly --outDir <tmpdir> --rootDir src`
+        - Validates that the library's full type surface is valid **including declaration emit** — catches errors like TS7056 ("cannot be named" / inferred type too long) that plain `tsc --noEmit` misses
+        - Writes declarations to a temp dir (`os.tmpdir()`), then deletes it in a `finally` block — no artifacts left in the repo, so it's still a "no emit" check from the project's perspective
+        - This is the authoritative typecheck for a library: if `scripts lib:build:types` would fail, this fails too
     - `scripts lib:build:js src/index.ts src/bin.ts`
         - Runs: `esbuild src/index.ts src/bin.ts --bundle --platform=node --format=esm --outdir=dist --packages=external`
         - Builds `js` w/ `esbuild`
@@ -92,8 +95,9 @@ Library of helpful build, typecheck, test, reinstall, and git scripts
         "test:build": "scripts test:build",
         "test:badge": "scripts test:badge",
         "typecheck": "scripts lib:typecheck",
-        "commit": "scripts commit --steps typecheck,build,test:badge",
-        "build": "scripts lib:build src/index.ts && scripts test:build"
+        "git:push": "npm run build && scripts git:push",
+        "build:js": "scripts lib:build:js src/fe/index.ts src/be/index.ts",
+        "build": "npm run build:js && scripts lib:build:types && scripts test:build"
       },
       "devDependencies": {
         "@onewhoknows/scripts": "^1.0.0",
@@ -114,7 +118,7 @@ Library of helpful build, typecheck, test, reinstall, and git scripts
         "test:build": "scripts test:build",
         "test:badge": "scripts test:badge",
         "typecheck": "scripts lib:typecheck",
-        "commit": "scripts commit --steps typecheck,build,test:badge",
+        "git:push": "npm run build && scripts git:push",
         "build": "directives && npm run typecheck && scripts test:build && cf build"
       },
       "devDependencies": {

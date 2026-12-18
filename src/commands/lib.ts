@@ -1,6 +1,9 @@
 // scripts/src/commands/lib.ts
 
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { run } from '../lib/run.ts'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { resolveTsc, resolveEsbuild } from '../lib/resolve.ts'
 
 
@@ -39,5 +42,17 @@ export function libBuildTypes(): void {
 
 
 export function libTypecheck(): void {
-  run(resolveTsc(), ['--noEmit'])
+  const tmpDir = mkdtempSync(join(tmpdir(), 'typecheck-'))
+
+  try {
+    run(resolveTsc(), [
+      '--noEmit', 'false',
+      '--declaration',
+      '--emitDeclarationOnly',
+      '--outDir', tmpDir,
+      '--rootDir', 'src',
+    ])
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true })
+  }
 }

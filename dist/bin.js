@@ -91,24 +91,15 @@ function reinstall() {
 import { parseArgs } from "node:util";
 import { execSync } from "node:child_process";
 function gitAddCommitPush(args) {
-  const usage = 'Usage: scripts commit --steps <step1,step2,...> -- "commit message"';
-  const { values, positionals } = parseArgs({
+  const usage = 'Usage: scripts git:push "commit message"';
+  const { positionals } = parseArgs({
     args,
-    options: { steps: { type: "string" } },
     allowPositionals: true
   });
-  if (!values.steps) {
-    console.error(usage);
-    process.exit(1);
-  }
   const msg = positionals.join(" ").trim();
   if (!msg) {
     console.error(usage);
     process.exit(1);
-  }
-  const steps = values.steps.split(",").map((s) => s.trim()).filter(Boolean);
-  for (const step of steps) {
-    run("npm", ["run", step]);
   }
   const status = execSync("git status --porcelain", { encoding: "utf8" }).trim();
   if (!status) {
@@ -197,6 +188,9 @@ function writePrettyCoverage() {
 }
 
 // src/commands/lib.ts
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { mkdtempSync, rmSync as rmSync2 } from "node:fs";
 function libBuild(args) {
   libBuildJs(args);
   libBuildTypes();
@@ -228,7 +222,21 @@ function libBuildTypes() {
   ]);
 }
 function libTypecheck() {
-  run(resolveTsc(), ["--noEmit"]);
+  const tmpDir = mkdtempSync(join(tmpdir(), "typecheck-"));
+  try {
+    run(resolveTsc(), [
+      "--noEmit",
+      "false",
+      "--declaration",
+      "--emitDeclarationOnly",
+      "--outDir",
+      tmpDir,
+      "--rootDir",
+      "src"
+    ]);
+  } finally {
+    rmSync2(tmpDir, { recursive: true, force: true });
+  }
 }
 
 // src/binImplementation.ts
@@ -255,7 +263,7 @@ function getCliCommands() {
     "test:dev": vitestDev,
     "test:build": vitestBuild,
     "test:badge": vitestBadge,
-    "commit": gitAddCommitPush,
+    "git:push": gitAddCommitPush,
     "reinstall": reinstall
   };
 }

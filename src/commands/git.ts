@@ -6,29 +6,17 @@ import { execSync } from 'node:child_process'
 
 
 export function gitAddCommitPush(args: string[]): void {
-  const usage = 'Usage: scripts commit --steps <step1,step2,...> -- "commit message"'
+  const usage = 'Usage: scripts git:push "commit message"'
 
-  const { values, positionals } = parseArgs({
+  const { positionals } = parseArgs({
     args,
-    options: { steps: { type: 'string' } },
     allowPositionals: true,
   })
-
-  if (!values.steps) {
-    console.error(usage)
-    process.exit(1)
-  }
 
   const msg = positionals.join(' ').trim()
   if (!msg) {
     console.error(usage)
     process.exit(1)
-  }
-
-  const steps = values.steps.split(',').map((s) => s.trim()).filter(Boolean)
-
-  for (const step of steps) {
-    run('npm', ['run', step])
   }
 
   const status = execSync('git status --porcelain', { encoding: 'utf8' }).trim()

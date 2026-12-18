@@ -35,7 +35,7 @@ function getCliCommands(): COMMANDS_TYPE {
     'test:dev': vitestDev,
     'test:build': vitestBuild,
     'test:badge': vitestBadge,
-    'commit': gitAddCommitPush,
+    'git:push': gitAddCommitPush,
     'reinstall': reinstall,
   }
 }

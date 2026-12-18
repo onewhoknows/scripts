@@ -2,7 +2,7 @@
 
 
 ![Coverage](vitest/badge.svg)
-
+<!-- ![Coverage](https://raw.githubusercontent.com/onewhoknows/scripts/main/vitest/badge.svg?sanitize=true) -->
 
 Collection of helpful Git, TypeScript, Cloudflare, Vitest, build and reinstall scripts
 
@@ -45,8 +45,7 @@ Collection of helpful Git, TypeScript, Cloudflare, Vitest, build and reinstall s
         - Runs: `vitest run --coverage --config vitest/vitest.config.ts`
         - Run unit tests once
         - Provides coverage info in terminal and write coverage reports to `vitest/coverage.json`
-    - `scripts test:badge`
-        - Use `vitest/coverage.json` to write `vitest/badge.svg` that can be used in a `README.md` w/ `![Coverage](vitest/badge.svg)`
+        - Uses `vitest/coverage.json` to write `vitest/badge.svg` that can be used in a `README.md` w/ `![Coverage](vitest/badge.svg)`
 - **Library Scripts:**
     - Helpful when developing libraries to place on [GitHub](https://github.com/) and/or [NPM](http://npmjs.com/)
     - `scripts lib:build:types`
@@ -73,6 +72,8 @@ Collection of helpful Git, TypeScript, Cloudflare, Vitest, build and reinstall s
         - Runs: `scripts lib:build:js && scripts lib:build:types`
         - Builds `js` w/ `esbuild` and then builds `types` w/ `tsc` 
         - In the script after `lib:build` place each of the files that will be the output files, so in the example above, in the output directory there will be an `index.js` and a `bin.js`
+    - `scripts lib:pack`
+        - Runs: `npm pack --dry-run` (plus any forwarded flags) to preview the files that'd be sent to npm during an `npm publish`
 
 
 ## Peer dependencies
@@ -94,11 +95,12 @@ Collection of helpful Git, TypeScript, Cloudflare, Vitest, build and reinstall s
       "scripts": {
         "test:dev": "scripts test:dev",
         "test:build": "scripts test:build",
-        "test:badge": "scripts test:badge",
         "typecheck": "scripts lib:typecheck",
-        "lib:build": "scripts lib:build src/index.ts",
+        "publish": "npm run build && npm publish",
+        "lib:pack": "npm run build && scripts lib:pack",
         "git:push": "npm run build && scripts git:push",
-        "build": "npm run lib:build && scripts test:build"
+        "build": "npm run lib:build && scripts test:build",
+        "lib:build": "scripts lib:build src/index.ts src/plugin.ts src/bin.ts"
       },
       "devDependencies": {
         "@onewhoknows/scripts": "^1.0.0",

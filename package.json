@@ -22,25 +22,29 @@
   },
   "files": [
     "src",
-    "dist"
+    "dist",
+    "!src/**/*.test.ts",
+    "vitest/badge.png",
+    "vitest/vitest.config.ts"
   ],
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
     "test:dev": "node src/bin.ts test:dev",
+    "publish": "npm run build && npm publish",
     "test:build": "node src/bin.ts test:build",
-    "test:badge": "node src/bin.ts test:badge",
     "typecheck": "node src/bin.ts lib:typecheck",
     "lib:build": "node src/bin.ts lib:build src/bin.ts",
+    "lib:pack": "npm run build && node src/bin.ts lib:pack",
     "git:push": "npm run build && node src/bin.ts git:push",
     "build": "npm run lib:build && node src/bin.ts test:build"
   },
   "peerDependencies": {
+    "@vitest/coverage-v8": ">=5",
     "esbuild": ">=0.20",
     "typescript": ">=5.7",
-    "vitest": ">=5",
-    "@vitest/coverage-v8": ">=5"
+    "vitest": ">=5"
   },
   "peerDependenciesMeta": {
     "esbuild": {

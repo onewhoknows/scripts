@@ -56,3 +56,8 @@ export function libTypecheck(): void {
     rmSync(tmpDir, { recursive: true, force: true })
   }
 }
+
+
+export function libPack(args: string[] = []): void {
+  run('npm', ['pack', '--dry-run', ...args])
+}

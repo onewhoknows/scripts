@@ -21,7 +21,7 @@ vi.mock('node:fs', () => {
 import fs from 'node:fs'
 import { run } from '../lib/run.ts'
 import { writeTotalBadge } from '../lib/writeTotalBadge.ts'
-import { vitestDev, vitestBuild, vitestBadge } from './vitest.ts'
+import { vitestDev, vitestBuild } from './vitest.ts'
 
 const mockedRun = vi.mocked(run)
 const mockedWriteTotalBadge = vi.mocked(writeTotalBadge)
@@ -56,13 +56,6 @@ describe('vitestDev', () => {
   })
 })
 
-describe('vitestBadge', () => {
-  it('delegates to writeTotalBadge', () => {
-    vitestBadge()
-    expect(mockedWriteTotalBadge).toHaveBeenCalledOnce()
-  })
-})
-
 describe('vitestBuild', () => {
   it('exits when coverage/coverage-summary.json is missing', () => {
     mockedExistsSync.mockReturnValueOnce(false)
@@ -88,5 +81,13 @@ describe('vitestBuild', () => {
       'utf8',
     )
     expect(mockedRmSync).toHaveBeenCalledWith('./coverage', { recursive: true, force: true })
+  })
+
+  it('delegates to writeTotalBadge', () => {
+    mockedExistsSync.mockReturnValueOnce(true)
+    mockedReadFileSync.mockReturnValueOnce('{"total":{"lines":{"pct":100}}}')
+
+    vitestBuild()
+    expect(mockedWriteTotalBadge).toHaveBeenCalledOnce()
   })
 })

@@ -170,8 +170,6 @@ function vitestDev() {
 function vitestBuild() {
   run(resolveBin("vitest"), ["run", "--coverage", "--config", VITEST_CONFIG]);
   writePrettyCoverage();
-}
-function vitestBadge() {
   writeTotalBadge();
 }
 function writePrettyCoverage() {
@@ -262,7 +260,6 @@ function getCliCommands() {
     "cf:align": cfAlign,
     "test:dev": vitestDev,
     "test:build": vitestBuild,
-    "test:badge": vitestBadge,
     "git:push": gitAddCommitPush,
     "reinstall": reinstall
   };
@@ -292,18 +289,18 @@ function showHelp({ exitCode, invokedAs }) {
   console.log(`Usage: ${invokedAs} <command> [args]
 
 Commands:
-  git:push -- "msg"        git add -A && git commit -m && git push
-  cf:align                 align the node and npm version w/ Cloudflare Workers w/ volta
-  cf:deploy                cf deploy --prebuilt
-  cf:typecheck             cf workers types && tsc
-  reinstall                cf:align + remove node_modules + package-lock.json + npm cache clean install
-  test:dev                 vitest run (fast, no coverage)
-  test:build               vitest run --coverage (enforces thresholds)
-  test:badge               writes vitest/badge.svg from vitest/coverage.ts
-  lib:build:types          tsc --noEmit false --emitDeclarationOnly --outDir dist --rootDir src
-  lib:typecheck            tsc --noEmit false --declaration --emitDeclarationOnly --outDir <tmpDir> --rootDir src
-  lib:build:js <file...>   esbuild --bundle --platform=node --format=esm --outdir=dist --packages=external --loader:.html=text
-  lib:build <file...>      lib:build:js + lib:build:types
+  git:push -- "msg"        Runs: "git add -A", "git commit -m" and "git push"
+  cf:align                 Runs: "volta install" to align the node and npm version w/ Cloudflare Workers
+  cf:deploy                Runs: "cf deploy --prebuilt"
+  cf:typecheck             Runs: "cf workers types && tsc"
+  reinstall                Runs: "cf:align" and scripts to remove node_modules and package-lock.json, Runs "npm cache clean install"
+  test:dev                 Runs: "vitest run"
+  test:build               Runs: "vitest run --coverage" (writes vitest/coverage.ts) & Runs script to write vitest/badge.svg
+  lib:build:types          Runs: "tsc --noEmit false --emitDeclarationOnly --outDir dist --rootDir src"
+  lib:typecheck            Runs: "tsc --noEmit false --declaration --emitDeclarationOnly --outDir <tmpDir> --rootDir src"
+  lib:build:js <file...>   Runs: "esbuild --bundle --platform=node --format=esm --outdir=dist --packages=external --loader:.html=text"
+  lib:build <file...>      Runs: "lib:build:js + lib:build:types"
+  lib:pack                 Runs: "npm pack--dry - run" (plus any forwarded flags) to preview the files that'd be sent to npm during an "npm publish"
 
 Examples:
   ${invokedAs} lib:build:js src/plugin.ts src/bin.ts

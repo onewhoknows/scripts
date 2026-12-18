@@ -27,7 +27,7 @@ vi.mock('node:os', () => {
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { run } from '../lib/run.ts'
-import { libBuild, libBuildJs, libBuildTypes, libTypecheck } from './lib.ts'
+import { libBuild, libBuildJs, libBuildTypes, libPack, libTypecheck } from './lib.ts'
 
 const mockedRun = vi.mocked(run)
 const mockedMkdtempSync = vi.mocked(mkdtempSync)
@@ -145,5 +145,19 @@ describe('libTypecheck', () => {
 
     expect(() => libTypecheck()).toThrow('tsc failed')
     expect(mockedRmSync).toHaveBeenCalledWith(TMP_DIR, { recursive: true, force: true })
+  })
+})
+
+describe('libPack', () => {
+  it('runs npm pack --dry-run with no extra args by default', () => {
+    libPack()
+
+    expect(mockedRun).toHaveBeenCalledWith('npm', ['pack', '--dry-run'])
+  })
+
+  it('forwards additional args', () => {
+    libPack(['--json'])
+
+    expect(mockedRun).toHaveBeenCalledWith('npm', ['pack', '--dry-run', '--json'])
   })
 })

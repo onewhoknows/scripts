@@ -18,10 +18,6 @@ export function vitestDev(): void {
 export function vitestBuild(): void {
   run(resolveBin('vitest'), ['run', '--coverage', '--config', VITEST_CONFIG])
   writePrettyCoverage()
-}
-
-
-export function vitestBadge(): void {
   writeTotalBadge()
 }
 

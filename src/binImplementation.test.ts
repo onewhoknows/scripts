@@ -14,7 +14,6 @@ vi.mock('./commands/cf.ts', () => ({
 vi.mock('./commands/vitest.ts', () => ({
   vitestDev: vi.fn(),
   vitestBuild: vi.fn(),
-  vitestBadge: vi.fn(),
 }))
 vi.mock('./commands/lib.ts', () => ({
   libBuild: vi.fn(),
@@ -27,7 +26,7 @@ import { reinstall } from './commands/reinstall.ts'
 import { cfAlign, cfDeploy, cfTypecheck } from './commands/cf.ts'
 import { gitAddCommitPush } from './commands/git.ts'
 import { libBuild, libBuildJs, libBuildTypes, libTypecheck } from './commands/lib.ts'
-import { vitestDev, vitestBuild, vitestBadge } from './commands/vitest.ts'
+import { vitestDev, vitestBuild } from './commands/vitest.ts'
 import { binRun } from './binImplementation.ts'
 
 const originalArgv = process.argv
@@ -112,7 +111,6 @@ describe('binRun — dispatch', () => {
     ['cf:align', [], cfAlign, []],
     ['test:dev', [], vitestDev, []],
     ['test:build', [], vitestBuild, []],
-    ['test:badge', [], vitestBadge, []],
     ['git:push', ['msg'], gitAddCommitPush, ['msg']],
     ['reinstall', [], reinstall, []],
   ])('dispatches %s with expected args', (cmd, argvRest, handler, expectedArgs) => {

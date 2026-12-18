@@ -31,8 +31,8 @@
     "access": "public"
   },
   "scripts": {
+    "prepublishOnly": "npm run build",
     "test:dev": "node src/bin.ts test:dev",
-    "publish": "npm run build && npm publish",
     "test:build": "node src/bin.ts test:build",
     "typecheck": "node src/bin.ts lib:typecheck",
     "lib:build": "node src/bin.ts lib:build src/bin.ts",

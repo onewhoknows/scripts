@@ -6,7 +6,7 @@ import { reinstall } from './commands/reinstall.ts'
 import { gitAddCommitPush } from './commands/git.ts'
 import { vitestDev, vitestBuild } from './commands/vitest.ts'
 import { cfAlign, cfDeploy, cfTypecheck } from './commands/cf.ts'
-import { libBuild, libBuildJs, libBuildTypes, libTypecheck } from './commands/lib.ts'
+import { libBuild, libBuildJs, libBuildTypes, libPack, libTypecheck } from './commands/lib.ts'
 
 
 export function binRun(): void {
@@ -29,6 +29,7 @@ function getCliCommands(): COMMANDS_TYPE {
     'lib:build:js': libBuildJs,
     'lib:build:types': libBuildTypes,
     'lib:typecheck': libTypecheck,
+    'lib:pack': libPack,
     'cf:deploy': cfDeploy,
     'cf:typecheck': cfTypecheck,
     'cf:align': cfAlign,

@@ -236,6 +236,9 @@ function libTypecheck() {
     rmSync2(tmpDir, { recursive: true, force: true });
   }
 }
+function libPack(args = []) {
+  run("npm", ["pack", "--dry-run", ...args]);
+}
 
 // src/binImplementation.ts
 function binRun() {
@@ -255,6 +258,7 @@ function getCliCommands() {
     "lib:build:js": libBuildJs,
     "lib:build:types": libBuildTypes,
     "lib:typecheck": libTypecheck,
+    "lib:pack": libPack,
     "cf:deploy": cfDeploy,
     "cf:typecheck": cfTypecheck,
     "cf:align": cfAlign,

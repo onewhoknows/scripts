@@ -20,12 +20,13 @@ vi.mock('./commands/lib.ts', () => ({
   libBuildJs: vi.fn(),
   libBuildTypes: vi.fn(),
   libTypecheck: vi.fn(),
+  libPack: vi.fn(),
 }))
 
 import { reinstall } from './commands/reinstall.ts'
 import { cfAlign, cfDeploy, cfTypecheck } from './commands/cf.ts'
 import { gitAddCommitPush } from './commands/git.ts'
-import { libBuild, libBuildJs, libBuildTypes, libTypecheck } from './commands/lib.ts'
+import { libBuild, libBuildJs, libBuildTypes, libPack, libTypecheck } from './commands/lib.ts'
 import { vitestDev, vitestBuild } from './commands/vitest.ts'
 import { binRun } from './binImplementation.ts'
 
@@ -106,6 +107,7 @@ describe('binRun — dispatch', () => {
     ['lib:build:js', ['src/a.ts', 'src/b.ts'], libBuildJs, ['src/a.ts', 'src/b.ts']],
     ['lib:build:types', [], libBuildTypes, []],
     ['lib:typecheck', [], libTypecheck, []],
+    ['lib:pack', [], libPack, []],
     ['cf:deploy', [], cfDeploy, []],
     ['cf:typecheck', [], cfTypecheck, []],
     ['cf:align', [], cfAlign, []],

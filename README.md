@@ -94,9 +94,9 @@ Collection of helpful Git, TypeScript, Cloudflare, Vitest, build and reinstall s
     {
       "scripts": {
         "test:dev": "scripts test:dev",
+        "prepublishOnly": "npm run build",
         "test:build": "scripts test:build",
         "typecheck": "scripts lib:typecheck",
-        "publish": "npm run build && npm publish",
         "lib:pack": "npm run build && scripts lib:pack",
         "git:push": "npm run build && scripts git:push",
         "build": "npm run lib:build && scripts test:build",

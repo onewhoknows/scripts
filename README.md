@@ -54,13 +54,14 @@ Collection of helpful Git, TypeScript, Cloudflare, Vitest, build and reinstall s
         - Builds `types` w/ `tsc` 
     - `scripts lib:typecheck`
         - Runs: `tsc --noEmit false --declaration --emitDeclarationOnly --outDir <tmpdir> --rootDir src`
-        - Validates that the library's full type surface is valid **including declaration emit** — catches errors like TS7056 ("cannot be named" / inferred type too long) that plain `tsc --noEmit` misses
+        - esbuild parses TypeScript and strips out type annotations to produce runnable `.js`, without doing type checking. tsc runs with `--emitDeclarationOnly`, which tells it not to emit .js files and instead generate `.d.ts` files describing your library's external API.
         - Writes declarations to a temp dir (`os.tmpdir()`), then deletes it in a `finally` block — no artifacts left in the repo, so it's still a "no emit" check from the project's perspective
         - This is the authoritative typecheck for a library: if `scripts lib:build:types` would fail, this fails too
     - `scripts lib:build:js src/index.ts src/bin.ts`
         - Runs: `esbuild src/index.ts src/bin.ts --bundle --platform=node --format=esm --outdir=dist --packages=external`
         - Builds `js` w/ `esbuild`
-        - In the script after `lib:build:js` place each of the files that will be the output files, so in the example above, in the output directory there will be an `index.js` and a `bin.js`
+        - esbuild parses TypeScript and strips out type annotations to produce runnable `.js`, without doing type checking. tsc runs with `--emitDeclarationOnly`, which tells it not to emit .js files and instead generate .d.ts files describing your library's external API.
+        - In the script after `lib:build:js`, provide each of the files that will be the output files, so in the example above, in the output directory there will be an `index.js` and a `bin.js`
         - `--packages=external`
             - When esbuild builds a file, it walks every import statement it finds and decides one of two things for each:
                 1. Bundle it — pull the imported code into the output file. Now the output has no import line; it has the imported code inlined.
@@ -95,9 +96,9 @@ Collection of helpful Git, TypeScript, Cloudflare, Vitest, build and reinstall s
         "test:build": "scripts test:build",
         "test:badge": "scripts test:badge",
         "typecheck": "scripts lib:typecheck",
+        "lib:build": "scripts lib:build src/index.ts",
         "git:push": "npm run build && scripts git:push",
-        "build:js": "scripts lib:build:js src/fe/index.ts src/be/index.ts",
-        "build": "npm run build:js && scripts lib:build:types && scripts test:build"
+        "build": "npm run lib:build && scripts test:build"
       },
       "devDependencies": {
         "@onewhoknows/scripts": "^1.0.0",
@@ -112,12 +113,9 @@ Collection of helpful Git, TypeScript, Cloudflare, Vitest, build and reinstall s
     ```json
     {
       "scripts": {
-        "dev": "directives && cf dev",
         "deploy": "scripts cf:deploy",
-        "test:dev": "scripts test:dev",
-        "test:build": "scripts test:build",
-        "test:badge": "scripts test:badge",
-        "typecheck": "scripts lib:typecheck",
+        "dev": "directives && cf dev",
+        "typecheck": "scripts cf:typecheck",
         "git:push": "npm run build && scripts git:push",
         "build": "directives && npm run typecheck && scripts test:build && cf build"
       },

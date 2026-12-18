@@ -292,18 +292,18 @@ function showHelp({ exitCode, invokedAs }) {
   console.log(`Usage: ${invokedAs} <command> [args]
 
 Commands:
-  lib:build <file...>               lib:build:js + lib:build:types
-  lib:build:js <file...>            esbuild \u2192 dist/ (bundle, esm, node, external: vite)
-  lib:build:types                   tsc \u2192 dist/ (declarations only, outDir: dist, rootDir: src)
-  lib:typecheck                     tsc --noEmit
-  cf:deploy                         cf deploy --prebuilt
-  cf:typecheck                      cf workers types && tsc
-  cf:align                          align the node and npm version w/ Cloudflare Workers w/ volta
-  test:dev                          vitest run (fast, no coverage)
-  test:build                        vitest run --coverage (enforces thresholds)
-  test:badge                        writes vitest/badge.svg from vitest/coverage.ts
-  commit --steps <a,b,c> -- "msg"   run each step via npm run, then git add/commit/push
-  reinstall                         cf:align + remove node_modules + package-lock.json + npm cache clean install
+  git:push -- "msg"        git add -A && git commit -m && git push
+  cf:align                 align the node and npm version w/ Cloudflare Workers w/ volta
+  cf:deploy                cf deploy --prebuilt
+  cf:typecheck             cf workers types && tsc
+  reinstall                cf:align + remove node_modules + package-lock.json + npm cache clean install
+  test:dev                 vitest run (fast, no coverage)
+  test:build               vitest run --coverage (enforces thresholds)
+  test:badge               writes vitest/badge.svg from vitest/coverage.ts
+  lib:build:types          tsc --noEmit false --emitDeclarationOnly --outDir dist --rootDir src
+  lib:typecheck            tsc --noEmit false --declaration --emitDeclarationOnly --outDir <tmpDir> --rootDir src
+  lib:build:js <file...>   esbuild --bundle --platform=node --format=esm --outdir=dist --packages=external --loader:.html=text
+  lib:build <file...>      lib:build:js + lib:build:types
 
 Examples:
   ${invokedAs} lib:build:js src/plugin.ts src/bin.ts

@@ -113,7 +113,7 @@ describe('binRun — dispatch', () => {
     ['test:dev', [], vitestDev, []],
     ['test:build', [], vitestBuild, []],
     ['test:badge', [], vitestBadge, []],
-    ['git:push', ['--steps', 'a,b', 'msg'], gitAddCommitPush, ['--steps', 'a,b', 'msg']],
+    ['git:push', ['msg'], gitAddCommitPush, ['msg']],
     ['reinstall', [], reinstall, []],
   ])('dispatches %s with expected args', (cmd, argvRest, handler, expectedArgs) => {
     runWithArgv([cmd, ...argvRest])

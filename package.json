@@ -32,9 +32,9 @@
     "test:build": "node src/bin.ts test:build",
     "test:badge": "node src/bin.ts test:badge",
     "typecheck": "node src/bin.ts lib:typecheck",
-    "build:js": "node src/bin.ts lib:build:js src/bin.ts",
+    "lib:build": "node src/bin.ts lib:build src/bin.ts",
     "git:push": "npm run build && node src/bin.ts git:push",
-    "build": "npm run build:js && node src/bin.ts lib:build:types && node src/bin.ts test:build"
+    "build": "npm run lib:build && node src/bin.ts test:build"
   },
   "peerDependencies": {
     "esbuild": ">=0.20",

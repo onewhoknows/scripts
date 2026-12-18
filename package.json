@@ -17,8 +17,8 @@
     "url": "git+https://github.com/onewhoknows/scripts.git"
   },
   "bin": {
-    "scripts": "./dist/bin.js",
-    "onewhoknows-scripts": "./dist/bin.js"
+    "scripts": "dist/bin.js",
+    "onewhoknows-scripts": "dist/bin.js"
   },
   "files": [
     "src",

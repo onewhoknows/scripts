@@ -61,6 +61,7 @@ describe('libBuild', () => {
     expect(mockedRun).toHaveBeenNthCalledWith(1, '/path/to/esbuild', [
       'src/index.ts',
       '--bundle',
+      '--splitting',
       '--platform=node',
       '--format=esm',
       '--outdir=dist',
@@ -89,6 +90,7 @@ describe('libBuildJs', () => {
     expect(mockedRun).toHaveBeenCalledWith('/path/to/esbuild', [
       'src/a.ts', 'src/b.ts',
       '--bundle',
+      '--splitting',
       '--platform=node',
       '--format=esm',
       '--outdir=dist',

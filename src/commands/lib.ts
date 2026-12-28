@@ -22,6 +22,7 @@ export function libBuildJs(args: string[]): void {
   run(resolveEsbuild(), [
     ...args,
     '--bundle',
+    '--splitting',
     '--platform=node',
     '--format=esm',
     '--outdir=dist',

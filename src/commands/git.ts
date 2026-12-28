@@ -30,5 +30,5 @@ export function gitAddCommitPush(args: string[]): void {
   run('git', ['push'])
 
   const hash = execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim()
-  console.log(`\n✅ Pushed ${hash}`)
+  console.log(`\n✅ Pushed Commit Hash: ${hash}`)
 }

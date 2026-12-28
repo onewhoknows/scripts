@@ -111,7 +111,7 @@ function gitAddCommitPush(args) {
   run("git", ["push"]);
   const hash = execSync("git rev-parse HEAD", { encoding: "utf8" }).trim();
   console.log(`
-\u2705 Pushed ${hash}`);
+\u2705 Pushed Commit Hash: ${hash}`);
 }
 
 // src/commands/vitest.ts
@@ -201,6 +201,7 @@ function libBuildJs(args) {
   run(resolveEsbuild(), [
     ...args,
     "--bundle",
+    "--splitting",
     "--platform=node",
     "--format=esm",
     "--outdir=dist",

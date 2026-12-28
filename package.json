@@ -20,23 +20,20 @@
     "scripts": "dist/bin.js",
     "onewhoknows-scripts": "dist/bin.js"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
     "src",
     "dist",
     "!src/**/*.test.ts",
-    "vitest/badge.png",
+    "vitest/badge.svg",
     "vitest/vitest.config.ts"
   ],
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
     "prepublishOnly": "npm run build",
-    "test:dev": "node src/bin.ts test:dev",
-    "test:build": "node src/bin.ts test:build",
-    "typecheck": "node src/bin.ts lib:typecheck",
+    "pack": "npm run build && node src/bin.ts lib:pack",
     "lib:build": "node src/bin.ts lib:build src/bin.ts",
-    "lib:pack": "npm run build && node src/bin.ts lib:pack",
     "git:push": "npm run build && node src/bin.ts git:push",
     "build": "npm run lib:build && node src/bin.ts test:build"
   },
@@ -61,7 +58,7 @@
     }
   },
   "devDependencies": {
-    "@types/node": "^26.6.12",
+    "@types/node": "^26.0.0",
     "@vitest/coverage-v8": "^5.0.0",
     "esbuild": "^0.28.0",
     "typescript": "^7.0.0",

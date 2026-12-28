@@ -1,3 +1,5 @@
+/// <reference types="node" />
+
 // scripts/src/commands/git.test.ts
 
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest'

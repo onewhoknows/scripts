@@ -2,12 +2,23 @@
 
 
 ![Coverage](vitest/badge.svg)
-<!-- ![Coverage](https://raw.githubusercontent.com/onewhoknows/scripts/main/vitest/badge.svg?sanitize=true) -->
+
 
 Collection of helpful Git, TypeScript, Cloudflare, Vitest, build and reinstall scripts
 
 
 ## Scripts
+- **Important:**
+    - To run `scripts` in the terminal, the prefix `npx` is needed, so npm knows to look inside node_modules/.bin, example:
+        - `npx scripts test:build`
+    - To run scripts in the package.json, the `npx` prefix is not needed b/c here, npm automatically adds node_modules/.bin to the PATH, example:
+        ```json
+        {
+            "scripts": {
+                "git:push": "npm run build && scripts git:push",
+            }
+        }
+        ```
 - **Git Script:**
     - `scripts git:push -- "feat: the sauce"`
         - Does a `git add -A`, `git commit -m` and `git push`
@@ -93,10 +104,7 @@ Collection of helpful Git, TypeScript, Cloudflare, Vitest, build and reinstall s
     ```json
     {
       "scripts": {
-        "test:dev": "scripts test:dev",
         "prepublishOnly": "npm run build",
-        "test:build": "scripts test:build",
-        "typecheck": "scripts lib:typecheck",
         "lib:pack": "npm run build && scripts lib:pack",
         "git:push": "npm run build && scripts git:push",
         "build": "npm run lib:build && scripts test:build",
@@ -116,10 +124,9 @@ Collection of helpful Git, TypeScript, Cloudflare, Vitest, build and reinstall s
     {
       "scripts": {
         "deploy": "scripts cf:deploy",
-        "dev": "directives && cf dev",
-        "typecheck": "scripts cf:typecheck",
+        "dev": "build-directives && cf dev",
         "git:push": "npm run build && scripts git:push",
-        "build": "directives && npm run typecheck && scripts test:build && cf build"
+        "build": "build-directives && scripts cf:typecheck && scripts test:build && cf build"
       },
       "devDependencies": {
         "@cloudflare/vite-plugin": "^2.0.0",
